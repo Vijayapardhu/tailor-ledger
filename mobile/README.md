@@ -1,6 +1,12 @@
-# Kuttu Pustakam • కుట్టు పుస్తకం • 1.8.0+12
+# Kuttu Pustakam • కుట్టు పుస్తకం • 1.8.1+13
 
 Local Android hackathon build. Use fictional records and images only. The release variant uses debug signing. Do not uninstall a previous copy to resolve a signing conflict. Uninstalling or clearing app data may erase the only copy of the ledger.
+
+## Spoken prices and review
+
+Use the price microphone in guided intake or Payments. Say one price, for example “ధర ఐదు వందల యాభై రూపాయలు” or “₹1,250.50”. Check the displayed amount and confirm Save. Unclear input leaves the existing price untouched. The parser supports digits and a limited set of Telugu, English and Hindi number words. It does not infer payments. Edit accepted phrases in lib/models/spoken_price.dart and add regression cases to test/spoken_price_test.dart.
+
+[Order review](docs/screens/order-review.png) groups customer details, amounts, garment, measurements and bag information. Edit returns to the draft. Change the layout in lib/features/orders/order_review.dart. Speech tests use simulated transcripts. Check first-utterance capture on a physical phone in both device and Sarvam modes.
 
 ## Finding your way around
 

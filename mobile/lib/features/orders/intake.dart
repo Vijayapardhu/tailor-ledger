@@ -1,3 +1,4 @@
+import '../../models/spoken_price.dart';
 import '../../services/photos.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -278,12 +279,7 @@ class _IntakeState extends State<IntakeSheet> {
     if (!mounted || text == null || text.isEmpty) return;
     var value = localFields(text)[key] ?? text;
     if (key == 'total') {
-      value = value
-          .replaceFirst(
-            RegExp(r'\s*(రూపాయలు|rupees|రూ)\.?$', caseSensitive: false),
-            '',
-          )
-          .trim();
+      value = spokenPrice(text) ?? '';
       if (amount(value) == null) {
         setState(() => problem = Msg.digits);
         return;

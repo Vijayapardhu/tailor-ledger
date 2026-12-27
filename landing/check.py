@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         assert not errors,errors
         assert page.request.head(base+"/.env").status==404
         assert page.request.head(base+"/mobile/README.md").ok
-        apk = "https://github.com/Vijayapardhu/tailor-ledger/releases/download/v1.8.0/Kuttu-Pustakam.apk"
+        apk = "https://github.com/Vijayapardhu/tailor-ledger/releases/download/v1.8.1/Kuttu-Pustakam.apk"
         assert page.locator('[data-apk]').evaluate_all("links => links.map(a => a.href)") == [apk, apk]
         if width in (390,1440):
             page.locator('button[lang=en]').click()

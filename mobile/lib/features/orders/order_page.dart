@@ -1,3 +1,5 @@
+import '../../models/spoken_price.dart';
+import 'order_review.dart';
 import 'payment_summary.dart';
 import 'measurement_sheet.dart';
 import 'order_overview.dart';
@@ -145,13 +147,16 @@ class _OrderPageState extends State<OrderPage> {
     if (!mounted) return;
     if (fields.isNotEmpty &&
         (ai.cloud || fields.keys.any((k) => o[k].isNotEmpty))) {
-      final review = [
-        '$origin · $text',
-        notice,
-        for (final e in fields.entries)
-          '${labels[e.key] ?? Msg.payment} · ${o[e.key].isEmpty ? "" : "${o[e.key]} → "}${e.value}',
-      ].join('\n');
-      if (!await confirm(context, Msg.check, review) || !mounted) return;
+      if (!await reviewOrder(
+            context,
+            o,
+            notice: notice,
+            changes: fields,
+            evidence: '$origin · $text',
+          ) ||
+          !mounted) {
+        return;
+      }
     }
     record(origin, text);
     for (final e in fields.entries) {
@@ -164,14 +169,14 @@ class _OrderPageState extends State<OrderPage> {
           notice += Msg.checkPaid;
         }
       } else if (labels.containsKey(e.key)) {
-        if (e.key == 'total' && amount(e.value) == null) {
+        if (e.key == 'total' && spokenPrice(e.value) == null) {
           notice += Msg.checkPrice;
           continue;
         }
         if (o[e.key].isNotEmpty && o[e.key] != e.value) {
           notice += '\n${labels[e.key]}  ${o[e.key]} → ${e.value}';
         }
-        o.f[e.key] = e.value;
+        o.f[e.key] = e.key == 'total' ? spokenPrice(e.value)! : e.value;
       }
     }
     if (fields.isEmpty) {
@@ -254,7 +259,13 @@ class _OrderPageState extends State<OrderPage> {
       return;
     }
     if (key != null) {
-      final value = localFields(text)[key] ?? text;
+      final value = key == 'total'
+          ? spokenPrice(text)
+          : localFields(text)[key] ?? text;
+      if (value == null) {
+        message(context, '${Msg.digits} · $text');
+        return;
+      }
       o.f[key] = value;
       record('$voice · ${labels[key]}', text);
       await readOut(context, ai, '${Msg.check}. $value');
@@ -370,19 +381,7 @@ class _OrderPageState extends State<OrderPage> {
       message(context, error);
       return;
     }
-    final review = [
-      details,
-      if (notice.isNotEmpty) notice,
-      if (similar.isNotEmpty)
-        '${tr('ఇలాంటి ఆర్డర్లు · విడిగా ఉంటాయి', 'Possible duplicates · kept separate', 'मिलते ऑर्डर अलग रहेंगे')}\n${similar.map((v) => v.whereText).join('\n')}',
-      Msg.finalHint,
-    ].join('\n\n');
-    if (!await confirm(
-          context,
-          Msg.reviewOrder,
-          review,
-          action: Msg.verifiedSave,
-        ) ||
+    if (!await reviewOrder(context, o, notice: notice, similar: similar) ||
         !mounted) {
       return;
     }

@@ -378,7 +378,7 @@ abstract final class Msg {
   static String get reviewOrder =>
       tr('వివరాలు సరైనవేనా?', 'Is the order correct?', 'क्या ऑर्डर सही है?');
   static String get verifiedSave =>
-      tr('సరిచూశాను · సేవ్', 'Reviewed · Save', 'जाँचा · सहेजें');
+      tr('సేవ్ చేయండి', 'Save order', 'ऑर्डर सहेजें');
   static String get saving => tr('సేవ్ చేస్తున్నాను', 'Saving', 'सहेज रहे हैं');
   static String get contactFailed => tr(
     'ఆర్డర్ సేవ్ అయింది. Contacts తెరవలేదు.',

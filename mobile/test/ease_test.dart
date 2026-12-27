@@ -173,6 +173,23 @@ void main() {
       await t.pumpAndSettle();
       await tap('Payments');
       expect(find.text(Msg.paymentAdd), findsOneWidget);
+      final replies = ['Price is ₹1,250.50.', '500 or 600'];
+      messenger.setMockMethodCallHandler(
+        device,
+        (c) async => c.method == 'listen' ? replies.removeAt(0) : true,
+      );
+      for (var i = 0; i < 2; i++) {
+        final mic = find.byTooltip(Msg.price);
+        await t.ensureVisible(mic);
+        await t.pumpAndSettle();
+        await t.tap(mic);
+        await t.pumpAndSettle();
+        expect(find.text('₹1250.50'), findsWidgets);
+      }
+      await tap(Msg.save);
+      expect(find.text(Msg.reviewOrder), findsOneWidget);
+      await tap('Edit');
+      expect(order['total'], '500');
       expect(t.takeException(), isNull);
     },
   );

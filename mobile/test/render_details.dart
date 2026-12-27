@@ -1,3 +1,4 @@
+import 'package:tailor_book/features/orders/order_review.dart';
 import 'package:tailor_book/widgets/lesson_art.dart';
 import 'package:tailor_book/features/setup/setup_page.dart';
 // Local screenshot harness. Fonts are loaded only into this Flutter test.
@@ -160,6 +161,10 @@ void main() {
     }
 
     await shot('details-after');
+    reviewOrder(t.element(find.byType(OrderPage)), orders.first, notice: '');
+    await shot('order-review');
+    await t.tap(find.byIcon(Icons.close).last);
+    await t.pumpAndSettle();
     await t.tap(find.text('కొలతలు'));
     await shot('measurements');
     await t.tap(find.byType(BackButton));

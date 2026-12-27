@@ -12,9 +12,22 @@ import 'package:tailor_book/models/order.dart' as l;
 import 'package:tailor_book/models/search.dart' as l;
 import 'package:tailor_book/storage/book.dart' as l;
 
+// Keep real file IO but use the test event loop instead of a background isolate.
+class _IntakeBook extends l.Book {
+  _IntakeBook(super.dir);
+  @override
+  Future<T> worker<T>(T Function() task) => Future.sync(task);
+}
+
 class Scripted extends Assistant {
   final List<String> said = [];
-  final List<String> heard = ['new customer', 'Anusha', 'not OK', 'ఓకే', '500'];
+  final List<String> heard = [
+    'new customer',
+    'Anusha',
+    'not OK',
+    'ఓకే',
+    'ధర ఐదు వందల యాభై రూపాయలు.',
+  ];
   final List<ImageSource> opened = [];
   final String path;
   Scripted(this.path) {
@@ -182,7 +195,7 @@ void main() {
     (t) async {
       final dir = Directory.systemTemp.createTempSync('synthetic-intake-');
       addTearDown(() => dir.deleteSync(recursive: true));
-      final book = l.Book(dir);
+      final book = _IntakeBook(dir);
       final file = File('${dir.path}/sample.png')
         ..writeAsBytesSync(
           base64Decode(
@@ -247,11 +260,19 @@ void main() {
       await tap('OK');
       expect(find.text('ధర తర్వాత · సరిచూడండి'), findsOneWidget);
       await tap('ధర చెప్పండి');
+      expect(ai.heard, isEmpty);
+      expect(find.text('₹550'), findsOneWidget);
       await tap('సరిచూడండి');
       expect(find.text('వివరాలు సరైనవేనా?'), findsOneWidget);
       expect(book.load(), isEmpty);
       expect(find.textContaining('WTSC', findRichText: true), findsNothing);
       expect(find.textContaining('Anusha', findRichText: true), findsWidgets);
+      expect(find.text('Chest 34 in'), findsWidgets);
+      await tap('సేవ్ చేయండి');
+      final saved = l.Book(dir).load().single;
+      expect(saved.total, 55000);
+      expect(saved.balance, 55000);
+      expect(saved.history.join(' '), contains('ఐదు వందల యాభై'));
       expect(t.takeException(), isNull);
     },
   );

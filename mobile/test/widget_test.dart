@@ -169,7 +169,7 @@ void main() {
       await tap('సరే');
       await tap('సేవ్');
       expect(book.load(), isEmpty);
-      await tap('సరిచూశాను · సేవ్');
+      await tap('సేవ్ చేయండి');
       expect(book.load().single['location'], 'Shelf 3');
       await tap('నొక్కి మాట్లాడండి');
       expect(spoken.last, contains('pink CMR'));

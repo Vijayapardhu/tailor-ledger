@@ -1,10 +1,10 @@
 # Kuttu Pustakam
 
-[Visit the website](https://vijayaapardhu.dev/tailor-ledger/) · [Download the Android APK v1.8.0](https://github.com/Vijayapardhu/tailor-ledger/releases/download/v1.8.0/Kuttu-Pustakam.apk) · [Setup guide](https://vijayaapardhu.dev/tailor-ledger/setup.html)
+[Visit the website](https://vijayaapardhu.dev/tailor-ledger/) · [Download the Android APK v1.8.1](https://github.com/Vijayapardhu/tailor-ledger/releases/download/v1.8.1/Kuttu-Pustakam.apk) · [Setup guide](https://vijayaapardhu.dev/tailor-ledger/setup.html)
 
 Kuttu Pustakam is a voice-first Android order book for tailors. Track measurements, fabric bags and payments in Telugu, Hindi or English.
 
-**Android 7+ · 89.9 MB · Debug-signed hackathon preview.** Use fictional data and back up existing orders before updating. The Android app connects directly to Sarvam over the internet with a temporary session key. Manual orders, search and payments work offline.
+**Android 7+ · 90.2 MB · Debug-signed hackathon preview.** Use fictional data and back up existing orders before updating. The Android app connects directly to Sarvam over the internet with a temporary session key. Manual orders, search and payments work offline.
 
 Start with the [Android guide and file tree](mobile/README.md) and [audit, test evidence and open risks](AUDIT.md). The Android ledger starts empty.
 
