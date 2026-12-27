@@ -1,9 +1,17 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tailor_book/assistant.dart';
+import 'package:tailor_book/services/assistant.dart';
 import 'package:tailor_book/main.dart';
-import 'package:tailor_book/ledger.dart' as l;
+import 'package:tailor_book/models/order.dart' as l;
+import 'package:tailor_book/models/search.dart' as l;
+import 'package:tailor_book/storage/book.dart' as l;
+
+class WidgetBook extends l.Book {
+  WidgetBook(super.dir);
+  @override
+  Future<T> worker<T>(T Function() task) => Future.sync(task);
+}
 
 void main() {
   late Directory temp;
@@ -108,7 +116,8 @@ void main() {
       );
       expect(book.load().single['bagPhoto'], original);
       expect(book.load().single.whereText, contains('Shelf 7'));
-      expect(temp.listSync().length, 2);
+      expect(book.previous.existsSync(), isTrue);
+      expect(temp.listSync().where((v) => v.path.endsWith('.jpg')).length, 1);
     },
   );
   testWidgets(
@@ -134,7 +143,7 @@ void main() {
           case 'listen':
             return words.removeAt(0);
           case 'speak':
-            spoken.add(call.arguments);
+            spoken.add(call.arguments['text']);
             return true;
           case 'contact':
             return ['Anushia', '0000000000'];
@@ -142,7 +151,7 @@ void main() {
             return null;
         }
       });
-      await tester.pumpWidget(TailorApp(book, []));
+      await tester.pumpWidget(TailorApp(WidgetBook(temp), []));
       Future<void> tap(String s) async {
         final f = find.text(s).last;
         await tester.ensureVisible(f);
@@ -153,10 +162,11 @@ void main() {
       await tap('నొక్కి మాట్లాడండి');
       expect(find.text('ఫోన్ నంబర్ ఎంచుకోండి'), findsOneWidget);
       await tap('కాంటాక్ట్');
-      expect(find.text('కొలతల ఫోటో ఇవ్వండి'), findsOneWidget);
+      expect(find.text('కొలతలు చెప్పండి లేదా ఫోటో ఇవ్వండి'), findsOneWidget);
       await tap('నేనే నమోదు చేస్తాను');
       await tap('చెప్పండి');
       await tap('చెప్పండి');
+      await tap('సరే');
       await tap('సేవ్');
       expect(book.load(), isEmpty);
       await tap('సరిచూశాను · సేవ్');

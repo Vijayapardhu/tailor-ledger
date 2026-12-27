@@ -1,48 +1,67 @@
-part of 'order_page.dart';
+import '../../services/photos.dart';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../l10n/messages.dart';
+import '../../models/order.dart';
+import '../../models/questions.dart';
+import '../../models/search.dart';
+import '../../services/assistant.dart';
+import '../../widgets/order_widgets.dart';
+import 'draft.dart';
+import 'measurement_mic.dart';
 
 enum _Step { customer, number, name, photo, measurements, bag, identity, price }
 
-class _Intake extends StatefulWidget {
-  final _OrderPageState editor;
-  const _Intake(this.editor);
+class IntakeSheet extends StatefulWidget {
+  final OrderDraft editor;
+  const IntakeSheet(this.editor, {super.key});
   @override
-  State<_Intake> createState() => _IntakeState();
+  State<IntakeSheet> createState() => _IntakeState();
 }
 
-class _IntakeState extends State<_Intake> {
-  _OrderPageState get editor => widget.editor;
+class _IntakeState extends State<IntakeSheet> {
+  OrderDraft get editor => widget.editor;
   Assistant get ai => editor.ai;
   Order get order => editor.o;
   final phone = TextEditingController(), scroll = ScrollController();
   _Step step = _Step.customer;
+  PhotoReading? printOption;
   String problem = '', evidence = '', hint = '', busy = '';
   bool get locked => busy.isNotEmpty;
   String get title => switch (step) {
-    _Step.customer => 'ఫోన్ నంబర్ ఎంచుకోండి',
-    _Step.number => 'ఫోన్ నంబర్ నమోదు చేయండి',
-    _Step.name => 'కస్టమర్ పేరు చెప్పండి',
-    _Step.photo => 'కొలతల ఫోటో ఇవ్వండి',
-    _Step.measurements => 'కొలతలు సరైనవేనా?',
-    _Step.bag => 'కవర్ ఫోటో తీయండి',
-    _Step.identity => 'కవర్ గుర్తులు సరైనవేనా?',
-    _Step.price => 'కుట్టు ధర ఎంత?',
+    _Step.customer => Msg.choose,
+    _Step.number => Msg.number,
+    _Step.name => Msg.customerName,
+    _Step.photo => Msg.photo,
+    _Step.measurements => Msg.correct,
+    _Step.bag => Msg.takeBag,
+    _Step.identity => Msg.rightBag,
+    _Step.price => Msg.howMuch,
   };
   String get instruction => switch (step) {
-    _Step.customer =>
-      'ఫోన్ నంబర్ ఎంచుకోండి. లేదా మైక్ నొక్కి కొత్త కస్టమర్ అని చెప్పండి.',
-    _Step.number => 'కొత్త కస్టమర్ ఫోన్ నంబర్ నమోదు చేయండి.',
-    _Step.name => 'కస్టమర్ పేరు చెప్పండి.',
-    _Step.photo =>
-      '${order['name']}. ఇప్పుడు కొలతల ఫోటో తీయండి లేదా గ్యాలరీ నుంచి ఎంచుకోండి.',
-    _Step.measurements =>
-      'కొలతలు సరిచూడండి. ${order['measurements']}. సరైనవైతే ఓకే చెప్పండి.',
-    _Step.bag => 'వాళ్లు తెచ్చిన కవర్ ఫోటో తీయండి. గుర్తులు కనిపించేలా చూడండి.',
+    _Step.customer => Msg.chooseHint,
+    _Step.number => Msg.enterHint,
+    _Step.name => Msg.sayName,
+    _Step.photo => tr(
+      '${order['name']}. మైక్ నొక్కి కొలత చెప్పండి లేదా ఫోటో తీయండి.',
+      '${order['name']}. Tap the mic to say a measurement or take a photo.',
+      '${order['name']}। माइक दबाकर नाप बोलें या फोटो लें।',
+    ),
+    _Step.measurements => tr(
+      'కొలతలు ${Msg.check}. ${order['measurements']}. సరైనవైతే ఓకే చెప్పండి.',
+      'Check the measurements. ${order['measurements']}. Say OK if correct.',
+      'नाप जाँचें। ${order['measurements']}। सही हो तो ओके बोलें।',
+    ),
+    _Step.bag => Msg.takeHint,
     _Step.identity =>
       order['cover'].isEmpty
-          ? 'గుర్తులు చదవలేకపోయాను. కవర్ రంగు, గుర్తులు చెప్పండి.'
-          : 'కవర్ గుర్తులు సరిచూడండి. ${order['cover']}. సరైనవైతే ఓకే చెప్పండి.',
-    _Step.price =>
-      'కుట్టు ధర చెప్పండి. ఇంకా నిర్ణయించకపోతే తర్వాత నమోదు చేయండి.',
+          ? Msg.noMarks
+          : tr(
+              'కవర్ గుర్తులు ${Msg.check}. ${order['cover']}. సరైనవైతే ఓకే చెప్పండి.',
+              'Check the bag description. ${order['cover']}. Say OK if correct.',
+              'थैली जाँचें। ${order['cover']}। सही हो तो ओके बोलें।',
+            ),
+    _Step.price => Msg.priceHint,
   };
   @override
   void initState() {
@@ -63,17 +82,16 @@ class _IntakeState extends State<_Intake> {
     if (locked) return;
     setState(() {
       problem = '';
-      busy = 'ఒక్క క్షణం…';
+      busy = Msg.moment;
     });
     try {
       await ai.stop();
       if (mounted) await action();
+    } on BridgeError catch (e) {
+      if (mounted) setState(() => problem = e.message);
     } catch (_) {
       if (mounted) {
-        setState(
-          () =>
-              problem = 'పూర్తి కాలేదు. మళ్ళీ ప్రయత్నించండి లేదా టైప్ చేయండి.',
-        );
+        setState(() => problem = Msg.retry);
       }
     } finally {
       if (mounted) setState(() => busy = '');
@@ -97,7 +115,7 @@ class _IntakeState extends State<_Intake> {
   }
 
   Future<String?> listen() async {
-    setState(() => busy = 'వింటున్నాను…');
+    setState(() => busy = Msg.listening);
     final value = await ai.hear(context);
     if (!mounted || value == null || value.trim().isEmpty) return null;
     setState(() => evidence = '${editor.voice} · $value');
@@ -110,12 +128,12 @@ class _IntakeState extends State<_Intake> {
     if (isNewCustomer(text)) {
       prompt(_Step.number);
     } else if (RegExp(
-      'contact|కాంటాక్ట్|ఫోన్ బుక్',
+      'contact|संपर्क|కాంటాక్ట్|ఫోన్ బుక్',
       caseSensitive: false,
     ).hasMatch(text)) {
       await chooseContact();
     } else {
-      setState(() => problem = 'కొత్త కస్టమర్ లేదా కాంటాక్ట్ అని చెప్పండి.');
+      setState(() => problem = Msg.contactHint);
     }
   }
 
@@ -141,12 +159,12 @@ class _IntakeState extends State<_Intake> {
   Future<void> enterNumber({required bool useMic}) async {
     final value = phone.text.trim();
     if (!validPhone(value)) {
-      setState(() => problem = 'నంబర్ సరిచూడండి');
+      setState(() => problem = Msg.numberError);
       return;
     }
     order.f['phone'] = value;
     editor.insert = true;
-    editor.record('ఫోన్', value);
+    editor.record(Msg.device, value);
     change(_Step.name);
     if (useMic) {
       await readOut(context, ai, instruction);
@@ -164,11 +182,11 @@ class _IntakeState extends State<_Intake> {
     if (!mounted || text == null || text.isEmpty) return;
     final name = localFields(text)['name'] ?? text;
     if (isApproval(name) || isNewCustomer(name) || name.contains('?')) {
-      setState(() => problem = 'పేరు మళ్ళీ చెప్పండి');
+      setState(() => problem = Msg.nameError);
       return;
     }
     order.f['name'] = name;
-    editor.record(mic ? editor.voice : 'పేరు', text);
+    editor.record(mic ? editor.voice : Msg.plainName, text);
     prompt(_Step.photo);
   }
 
@@ -178,94 +196,42 @@ class _IntakeState extends State<_Intake> {
     final key = bag ? 'bagPhoto' : 'notePhoto';
     order.f[key] = file.path;
     editor.pendingPhotos.add(key);
-    editor.record(bag ? 'కవర్ ఫోటో' : 'కొలతల ఫోటో', 'సరిచూడండి');
-    setState(() => busy = 'ఫోటో చదువుతున్నాను…');
-    if (bag) {
-      order.f.remove('cover');
-      change(_Step.identity);
-      final scan = await device.invokeListMethod<String>('scan', file.path);
-      if (!mounted || scan == null) return;
-      final clues = [
-        scan[0],
-        scan[1].trim(),
-      ].where((e) => e.isNotEmpty).join(' · ');
-      order.f['cover'] = clues;
-      editor.record('ఫోన్ · రంగు + ML Kit', clues);
-      setState(() {
-        evidence = 'ఫోన్ · రంగు + ML Kit';
-        hint = [
-          if (scan[0].isEmpty) 'రంగు స్పష్టంగా లేదు.',
-          if (scan[1].trim().isEmpty) 'అక్షరాలు కనిపించలేదు.',
-          'ఫోటోతో పోల్చి సరిచూడండి.',
-        ].join(' ');
-      });
-    } else {
-      order.f.remove('raw');
-      order.f.remove('measurements');
-      change(_Step.measurements);
-      String text = '', from = 'ML Kit · Latin', warning = '';
-      if (ai.cloud) {
-        try {
-          text = await ai.sendFile(File(file.path), true);
-          from = 'Document AI';
-        } catch (_) {
-          warning =
-              'Document AI చదవలేదు. ఇంగ్లీష్ అక్షరాలు మాత్రమే ప్రయత్నించాను.';
-        }
-      }
-      if (text.isEmpty) {
-        final scan = await device.invokeListMethod<String>('scan', file.path);
-        text = scan?[1].trim() ?? '';
-      }
-      if (!mounted) return;
-      if (text.isEmpty) {
-        prompt(_Step.photo);
-        setState(
-          () =>
-              problem = 'కొలతలు కనిపించలేదు. మళ్ళీ ఫోటో తీయండి లేదా చెప్పండి.',
-        );
-        return;
-      }
-      order.f['raw'] = text;
-      String measurements = localFields(text)['measurements'] ?? text;
-      if (ai.cloud && text.length <= 1000) {
-        try {
-          final result = jsonDecode(await ai.api('draft', {'note': text}));
-          final proposed = result['fields']['measurements'];
-          if (proposed is String &&
-              proposed.isNotEmpty &&
-              text.contains(proposed)) {
-            measurements = proposed;
-            from += ' + 105B';
-          }
-          if (result['rejected'] == true) {
-            warning += ' కొన్ని వివరాలు అస్పష్టంగా ఉన్నాయి.';
-          }
-          if (result['warning'] is String) warning += ' ${result['warning']}';
-        } catch (_) {
-          warning += ' అసలు టెక్స్ట్ సరిచూడండి.';
-        }
-      }
-      if (!mounted) return;
-      // The measurement photo is never allowed to change the chosen customer or money.
-      order.f['measurements'] = measurements;
-      editor.record(from, text);
-      setState(() {
-        evidence = from;
-        hint = '$warning కొలతలు, యూనిట్లు ఫోటోతో పోల్చండి.';
-      });
-    }
-    if (mounted) readOut(context, ai, instruction);
+    editor.record(bag ? Msg.bagPhoto : Msg.notePhoto, Msg.check);
+    setState(() => busy = Msg.reading);
+    change(bag ? _Step.identity : _Step.measurements);
+    final field = bag ? 'cover' : 'measurements';
+    order.f.remove(field);
+    printOption = null;
+    if (!bag) order.f.remove('raw');
+    final reading = await readPhoto(ai, file.path, bag);
+    if (!mounted) return;
+    if (!bag) order.f['raw'] = reading.raw;
+    if (bag && reading.lettering.isNotEmpty) printOption = reading;
+    order.f[field] = reading.suggestion;
+    editor.record(reading.source, reading.raw);
+    setState(() {
+      evidence = reading.source;
+      hint = reading.warning;
+    });
+    readOut(
+      context,
+      ai,
+      reading.suggestion.isEmpty
+          ? reading.warning
+          : bag
+          ? reading.suggestion
+          : instruction,
+    );
   }
 
   Future<void> approve() async {
     final bag = step == _Step.identity;
     final field = bag ? 'cover' : 'measurements';
     if (order[field].trim().isEmpty || order[field].contains('?')) {
-      setState(() => problem = 'అస్పష్టమైన వివరాలు సరిచేయండి.');
+      setState(() => problem = Msg.unclear);
       return;
     }
-    editor.record('సరిచూశాను', order[field]);
+    editor.record(Msg.verified, order[field]);
     if (bag) {
       prompt(_Step.price);
       return;
@@ -286,22 +252,29 @@ class _IntakeState extends State<_Intake> {
     if (isApproval(text)) {
       await approve();
     } else {
-      setState(
-        () => problem = 'ఓకే అని వినిపించలేదు. మార్చాలంటే సవరించండి నొక్కండి.',
-      );
+      setState(() => problem = Msg.notApproved);
     }
   }
 
   Future<void> replace(String key, bool mic) async {
-    final text = await (mic
-        ? listen()
-        : ask(
-            context,
-            labels[key]!,
-            value: order[key],
-            multiline: key == 'measurements',
-            numeric: key == 'total',
-          ));
+    String? text;
+    if (mic && key == 'measurements' && ai.cloud) {
+      final result = await ai.dictate(context);
+      if (!mounted || result == null) return;
+      text = await reviewDictation(context, result);
+      if (!mounted || text == null) return;
+      editor.record('Dictate', result.evidence);
+    } else {
+      text = await (mic
+          ? listen()
+          : ask(
+              context,
+              labels[key]!,
+              value: order[key],
+              multiline: key == 'measurements',
+              numeric: key == 'total',
+            ));
+    }
     if (!mounted || text == null || text.isEmpty) return;
     var value = localFields(text)[key] ?? text;
     if (key == 'total') {
@@ -312,21 +285,26 @@ class _IntakeState extends State<_Intake> {
           )
           .trim();
       if (amount(value) == null) {
-        setState(() => problem = 'ధర అంకెల్లో నమోదు చేయండి');
+        setState(() => problem = Msg.digits);
         return;
       }
     }
     if (isApproval(value)) return;
     order.f[key] = value;
-    editor.record(mic ? editor.voice : 'టైప్', text);
+    editor.record(
+      mic
+          ? (key == 'measurements' && ai.cloud ? 'Dictate' : editor.voice)
+          : Msg.typed,
+      text,
+    );
     if (key == 'measurements' && step == _Step.photo) {
       change(_Step.measurements);
     }
     setState(() {
       evidence = editor.source;
-      hint = 'సరిచూడండి · ${labels[key]}';
+      hint = '${Msg.check} · ${labels[key]}';
     });
-    readOut(context, ai, 'సరిచూడండి. $value');
+    readOut(context, ai, '${Msg.check}. $value');
   }
 
   Widget action(
@@ -346,10 +324,10 @@ class _IntakeState extends State<_Intake> {
             ? style
             : style.copyWith(
                 backgroundColor: const WidgetStatePropertyAll(
-                  Color(0xffeee9ff),
+                  Color(0xffdef0e9),
                 ),
                 foregroundColor: const WidgetStatePropertyAll(
-                  Color(0xff402c82),
+                  Color(0xff075b50),
                 ),
               ),
         onPressed: () => task(onTap),
@@ -359,34 +337,47 @@ class _IntakeState extends State<_Intake> {
     );
   }
 
-  Widget photos(bool bag) => editor.pair(
+  Widget photos(bool bag) => pair(
     action(
-      'కెమెరా',
+      Msg.camera,
       Icons.photo_camera_outlined,
       () => capture(bag, ImageSource.camera),
       primary: true,
     ),
     action(
-      'గ్యాలరీ',
+      Msg.gallery,
       Icons.photo_library_outlined,
       () => capture(bag, ImageSource.gallery),
     ),
   );
-  Widget correction(String k) => editor.pair(
-    action('మళ్ళీ చెప్పండి', Icons.mic_none, () => replace(k, true)),
-    action('సవరించండి', Icons.edit_outlined, () => replace(k, false)),
+  Widget sizesMic() => MeasurementMic(
+    ai: ai,
+    run: task,
+
+    append: (result) {
+      editor.appendMeasurement(result);
+      if (step == _Step.photo) change(_Step.measurements);
+      setState(() {
+        evidence = ai.cloud ? 'Dictate' : Msg.localMic;
+        hint = ai.cloud ? result.evidence : Msg.check;
+      });
+    },
+  );
+  Widget correction(String k) => pair(
+    action(Msg.again, Icons.mic_none, () => replace(k, true)),
+    action(Msg.edit, Icons.edit_outlined, () => replace(k, false)),
   );
   List<Widget> review(bool bag) {
     final key = bag ? 'cover' : 'measurements';
     final photoKey = bag ? 'bagPhoto' : 'notePhoto';
     return [
-      if (order[photoKey].isNotEmpty) editor.picture(photoKey),
+      if (order[photoKey].isNotEmpty) picture(context, order, photoKey),
       if (order[key].isNotEmpty)
         Container(
           margin: const EdgeInsets.symmetric(vertical: 10),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xfff2efff),
+            color: const Color(0xffdef0e9),
             borderRadius: BorderRadius.circular(16),
           ),
           child: SelectableText(
@@ -396,18 +387,44 @@ class _IntakeState extends State<_Intake> {
         ),
       if (!bag && order['raw'].isNotEmpty && order['raw'] != order[key])
         ExpansionTile(
-          title: const Text('ఫోటోలో చదివిన పూర్తి టెక్స్ట్'),
+          title: Text(Msg.fullText),
           children: [SelectableText(order['raw'])],
         ),
+      if (bag && printOption != null)
+        OutlinedButton.icon(
+          icon: const Icon(Icons.add),
+          label: Text(Msg.addPrint(printOption!.lettering)),
+          onPressed: busy.isNotEmpty
+              ? null
+              : () {
+                  final updated = printOption!.withLetters(order[key]);
+                  setState(() {
+                    order.f[key] = updated;
+                    editor.record(Msg.verified, updated);
+                    printOption = null;
+                  });
+                  readOut(context, ai, updated);
+                },
+        ),
       Text(hint, style: const TextStyle(color: Color(0xff864607))),
-      editor.pair(
-        action('OK', Icons.check, approve, primary: true),
-        action('OK చెప్పండి', Icons.mic, spokenApproval),
+      pair(
+        action(
+          bag ? 'OK' : tr('కొనసాగించండి', 'Continue', 'आगे बढ़ें'),
+          Icons.check,
+          approve,
+          primary: true,
+        ),
+        action(Msg.approve, Icons.mic, spokenApproval),
       ),
-      correction(key),
+      if (bag)
+        correction(key)
+      else ...[
+        sizesMic(),
+        action(Msg.edit, Icons.edit_outlined, () => replace(key, false)),
+      ],
       TextButton(
         onPressed: () => prompt(bag ? _Step.bag : _Step.photo),
-        child: const Text('మళ్ళీ ఫోటో తీయండి'),
+        child: Text(Msg.retake),
       ),
     ];
   }
@@ -415,17 +432,17 @@ class _IntakeState extends State<_Intake> {
   List<Widget> controls() => switch (step) {
     _Step.customer => [
       action(
-        'కాంటాక్ట్',
+        Msg.contact,
         Icons.contacts_outlined,
         chooseContact,
         primary: true,
       ),
       action(
-        'కొత్త కస్టమర్',
+        Msg.newCustomer,
         Icons.person_add_alt,
         () async => prompt(_Step.number),
       ),
-      action('చెప్పండి', Icons.mic, customerByVoice),
+      action(Msg.speak, Icons.mic, customerByVoice),
     ],
     _Step.number => [
       TextField(
@@ -433,51 +450,39 @@ class _IntakeState extends State<_Intake> {
         keyboardType: TextInputType.phone,
         autofocus: true,
         style: const TextStyle(fontSize: 22),
-        decoration: const InputDecoration(
-          hintText: 'ఫోన్ నంబర్',
+        decoration: InputDecoration(
+          hintText: Msg.phoneNumber,
           border: OutlineInputBorder(),
         ),
       ),
       const SizedBox(height: 10),
       action(
-        'తర్వాత · పేరు చెప్పండి',
+        Msg.next,
         Icons.mic,
         () => enterNumber(useMic: true),
         primary: true,
       ),
-      action(
-        'పేరు టైప్ చేయండి',
-        Icons.keyboard,
-        () => enterNumber(useMic: false),
-      ),
+      action(Msg.typeName, Icons.keyboard, () => enterNumber(useMic: false)),
     ],
     _Step.name => [
-      action('పేరు చెప్పండి', Icons.mic, () => nameInput(true), primary: true),
-      action('పేరు టైప్ చేయండి', Icons.keyboard, () => nameInput(false)),
+      action(Msg.voiceName, Icons.mic, () => nameInput(true), primary: true),
+      action(Msg.typeName, Icons.keyboard, () => nameInput(false)),
     ],
     _Step.photo => [
-      const Text('ఒకే ఆర్డర్ కొలతలు స్పష్టంగా కనిపించేలా చూడండి.'),
+      sizesMic(),
+      Text(Msg.oneOrder),
       photos(false),
       action(
-        'ఫోటో లేదు · కొలతలు చెప్పండి',
-        Icons.mic,
-        () => replace('measurements', true),
-      ),
-      action(
-        'కొలతలు టైప్ చేయండి',
+        Msg.typeSizes,
         Icons.keyboard,
         () => replace('measurements', false),
       ),
     ],
     _Step.measurements => review(false),
     _Step.bag => [
-      const Text('కవర్ మధ్యలో ఉంచండి. రంగు, పైనున్న అక్షరాలు కనిపించాలి.'),
+      Text(Msg.center),
       photos(true),
-      action(
-        'కవర్ లేదు · తర్వాత',
-        Icons.arrow_forward,
-        () async => prompt(_Step.price),
-      ),
+      action(Msg.skipBag, Icons.arrow_forward, () async => prompt(_Step.price)),
     ],
     _Step.identity => review(true),
     _Step.price => [
@@ -486,31 +491,33 @@ class _IntakeState extends State<_Intake> {
           '₹${order['total']}',
           style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
         ),
-      editor.pair(
-        action('ధర చెప్పండి', Icons.mic, () => replace('total', true)),
-        action('ధర టైప్', Icons.keyboard, () => replace('total', false)),
+      pair(
+        action(Msg.sayPrice, Icons.mic, () => replace('total', true)),
+        action(Msg.typePrice, Icons.keyboard, () => replace('total', false)),
       ),
-      if (order['location'].isNotEmpty) Text('చోటు · ${order['location']}'),
-      if (order['garment'].isNotEmpty) Text('దుస్తులు · ${order['garment']}'),
-      editor.pair(
-        action('చోటు చెప్పండి', Icons.mic, () => replace('location', true)),
-        action('దుస్తులు', Icons.mic, () => replace('garment', true)),
+      if (order['location'].isNotEmpty)
+        Text('${Msg.location} · ${order['location']}'),
+      if (order['garment'].isNotEmpty)
+        Text('${Msg.clothes} · ${order['garment']}'),
+      pair(
+        action(Msg.sayPlace, Icons.mic, () => replace('location', true)),
+        action(Msg.clothes, Icons.mic, () => replace('garment', true)),
       ),
       if (phone.text.isNotEmpty)
         CheckboxListTile(
           value: editor.insert,
           onChanged: (v) => setState(() => editor.insert = v!),
-          title: const Text('సేవ్ తర్వాత Contacts తెరవండి'),
+          title: Text(Msg.openContacts),
         ),
       action(
-        order['total'].isEmpty ? 'ధర తర్వాత · సరిచూడండి' : 'సరిచూడండి',
+        order['total'].isEmpty ? Msg.priceLater : Msg.check,
         Icons.check,
         () async => Navigator.pop(context, 'save'),
         primary: true,
       ),
       TextButton(
         onPressed: () => Navigator.pop(context, 'manual'),
-        child: const Text('అడ్వాన్స్, తేదీ, ఇతర వివరాలు'),
+        child: Text(Msg.other),
       ),
     ],
   };
@@ -544,30 +551,33 @@ class _IntakeState extends State<_Intake> {
                     children: [
                       Expanded(
                         child: Text(
-                          'కొత్త ఆర్డర్   $index / 4',
+                          '${Msg.newOrder}   $index / 4',
                           style: const TextStyle(
-                            color: Color(0xff5d43bb),
+                            color: Color(0xff075b50),
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
                       IconButton(
-                        tooltip: 'వినండి',
+                        tooltip: Msg.listen,
                         onPressed: () => readOut(context, ai, instruction),
                         icon: const Icon(Icons.volume_up_outlined),
                       ),
                       IconButton(
-                        tooltip: 'వివరాలు',
+                        tooltip: Msg.details,
                         onPressed: () => Navigator.pop(context, 'manual'),
                         icon: const Icon(Icons.close),
                       ),
                     ],
                   ),
                   LinearProgressIndicator(
-                    value: locked ? null : index / 4,
+                    minHeight: 6,
+                    value: locked && ModalRoute.of(context)?.isCurrent == true
+                        ? null
+                        : index / 4,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 18),
                   if (order['phone'].isNotEmpty)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
@@ -581,27 +591,32 @@ class _IntakeState extends State<_Intake> {
                   Text(
                     title,
                     style: const TextStyle(
-                      fontSize: 22,
+                      fontSize: 24,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 10),
-                  if (locked) Text(busy),
-                  if (problem.isNotEmpty)
-                    Text(problem, style: const TextStyle(color: Colors.red)),
+                  // Keep the mic at a stable list index during the gesture.
+                  locked ? Text(busy) : const SizedBox.shrink(),
+                  problem.isEmpty
+                      ? const SizedBox.shrink()
+                      : Text(
+                          problem,
+                          style: const TextStyle(color: Colors.red),
+                        ),
                   if (evidence.isNotEmpty)
                     Text(
                       evidence,
                       style: const TextStyle(
                         fontSize: 13,
-                        color: Color(0xff655987),
+                        color: Color(0xff526761),
                       ),
                     ),
                   ...controls(),
                   if (step != _Step.price)
                     TextButton(
                       onPressed: () => Navigator.pop(context, 'manual'),
-                      child: const Text('నేనే నమోదు చేస్తాను'),
+                      child: Text(Msg.manual),
                     ),
                 ],
               ),

@@ -1,0 +1,67 @@
+# Pre-refactor audit and change plan
+
+Scope covers the checked-out Flutter app, Android integration and manifests, Gradle and release settings, Node bridge, browser demo boundary, SDK sample, documentation and tests. Source review, local checks and synthetic timings only. No credential contents, personal records or device images were read. Generated caches, external SDK internals, provider security, customer data and live services were outside this review.
+
+## Baseline evidence
+
+- The handoff predates Git. The tracked tree was clean at 87e149cc99ad8cb42565634bc9246568538805a1. AUDIT_HANDOFF.md is untracked and preserved. A source archive excluding ignored files is at .git/pre-refactor-87e149c.zip, SHA-256 0F8A35B9B83E84D53812FB3DB534AECF85D5935F99AFEAD409A736FCCB28931B. Extract separately to inspect the old version. This is not a phone data backup.
+- Flutter analysis passed, 8 Flutter and 6 Node tests passed. Android channels and provider responses are simulated. The existing root APK is 1.0.0 while the source, last guided build and connected Android 16 phone show 1.1.0. The attached phone reports camera, microphone, granted audio permission and a reverse mapping for port 4173. I did not launch, install, record, read contacts or mutate it.
+- System Java is 24.0.2 here, not 25. Gradle 8.12 needs the existing Android Studio JBR 21 for these builds. See [Gradle compatibility](https://docs.gradle.org/current/userguide/compatibility.html). No new signing identity is authorized. Release uses the existing debug configuration.
+- Historical Android gfxinfo showed 30 janky frames out of 90 and p95 129 ms. These are aggregate platform figures for the old app, without a controlled workload. They cannot establish Flutter raster time or cause.
+- Seven-run medians from a Dart JIT harness on this laptop with 1,200 synthetic orders, each with a different unpaid account. One full matching pass took 16,369 µs, one grouped dues calculation 706,362 µs and JSON decode plus model creation 4,850 µs. The original UI scans all rows per customer more than once, constructs every card eagerly and recalculates during rebuilds. This is a specific quadratic bottleneck. Camera decoding and player preparation on the main Android thread are additional risks, not measured frame costs.
+
+## Findings, ordered by risk
+
+| Priority | Evidence and failure | Change or remaining gate |
+|---|---|---|
+| High | ledger.dart accepts an unversioned dynamic list. A truncated or malformed file can stop startup or crash payment rendering. A failed read can leave no usable recovery route. Sync reads and writes block Flutter. An atomic rename protects only one generation. Photo replacement removes old images immediately. | Preserve legacy reads, validate before writing, retain a previous snapshot with its media, recover explicitly, add portable backup and validate before restore. No destructive startup migration. |
+| High | No device backup, encryption beyond Android storage, export, or recovery. Cached media, audio and names may be sensitive. Phone numbers can be shared or change. | Keep no-backup storage. Explicit local export and review, recommend protected destinations. Test disk full, process death, backup integrity and restore on a spare device. |
+| High | server.mjs uses a server-only key and an allowlisted origin and host. Local clients can forge headers. USB reverse makes the endpoint reachable by phone apps. No user authentication, per-user budget, persistent rate limit or server cancellation. Configured key is not proof of access. | Keep local default and no deployment. Bound size, jobs and concurrency. No arbitrary destinations, credential logging or APK secrets. Require authenticated TLS infrastructure before remote use. |
+| High | Order editor applies generated fragments to a draft before final confirmation. A substring can be wrong, omit units or mix two orders. Diary branding and calendar text can look like data. Local ML Kit is a Latin recognizer. Full note, name and payment can conflict. | Show provenance and review proposed changes. Guard dates, names, measurements and amounts. Separate handwriting from printed content. Treat sho and luu as user-defined hints. Never derive a date or customer from page print. |
+| High | The activity has one mutable permission result, recorder and listener. Permission denial, interruption or activity death can interrupt a flow. No picker result recovery. Status operations can overlap. Android contacts can sync outside the app. | Split native interfaces, guard lifetime, distinguish denial and missing capabilities, use system camera and contact pickers. Exercise rotation, phone calls, interruption and permanent denial on hardware. |
+| Medium | The intake part mutates the private order widget directly. Home owns rendering, speech routing, filters and grouping. The assistant mixes dialogs, HTTP and Android. No Dictate clip route. | Separate feature views, model, controller, storage, UI and device services. Use official clip output and keep both transcripts for review. |
+| Medium | Telugu labels are keys, V1 status values, commands and speech settings. The app cannot introduce a user or switch language. English and Telugu name sounds can collide. Unknown-price debts are correctly excluded, but large customer lists are slow. | Preserve stored status values with stable internal IDs, localize and onboard. Keep duplicate and ambiguity checks. Precompute account groups and indexes with lazy rendering. |
+| Medium | Horizontal controls at large type, unlabeled icons, spinners, global snackbars behind sheets, weak camera fallback and an unconditional sample footer hinder access. | Test small widths, large text and semantics. Provide explicit retry, labels, typed alternatives and visible unavailable states. TalkBack and native visual checks remain. |
+| Medium | The old browser demo seeds fictional orders in localStorage. The Flutter ledger starts empty. No real mobile website exists. | Keep the demo isolated. Build separate local product page with app captures and an actual verified APK action. |
+| Release blocker | Debug signing, unauthenticated bridge, no live Dictate, device performance or field accuracy validation. | Do not advertise production readiness. Preserve the package ID. Validate the release independently before distributing. |
+
+## Sequence
+
+1. Protect data and isolate domain logic. Compare the same synthetic timings.
+2. Split screens and device services, add reviewed AI, diary handling, localization and onboarding. Preserve manual and offline paths.
+3. Check small screens, failure states and backup round trips. Build and verify a separate APK. Create the landing site from test-rendered screens.
+4. Record the final tree, changes, evidence and outstanding risks separately. No deployment, credentials, software installation or dependency additions.
+
+
+## Implementation and evidence
+
+See the [maintenance map and local run guide](mobile/README.md). The UI and service work is separated by feature and by platform boundary. The draft owns shared editor state. The guided sheet no longer reaches into the screen's private state. Editor confirmation and asynchronous orchestration still reside in Flutter widgets. Keep those paths under widget tests. Material icons reuse the existing dependency. The older browser demo remains separate.
+
+- Synthetic laptop Dart timings, 1,200 accounts, seven samples. Grouped dues dropped from 706,362 to 4,068 microseconds after replacing repeated account scans with one grouping pass. Typed lookup dropped from 16,369 to 488 microseconds using a pre-normalized index. Index construction and screen paint are separate costs. The original JSON parse was about 4.85 ms. Storage, encoding and image analysis now use background work. Large exports still allocate whole files. No new phone frame rate was measured.
+- Final Flutter analysis passed. 18 tests passed covering payments, search, Telugu guided intake, mocked capture, correction and save, recovery, media round trips, diary rules, language routing, 320 px onboarding with 160% text, denied microphone access, endpoint restrictions and transcript review. Eight Node tests passed including mocked Dictate, diary jobs and error responses. No real provider data or user diary upload was used. The tests do not establish handwriting accuracy.
+- Local Chromium checks passed at 320, 390, 768, 1024 and 1440 pixels, including language buttons, FAQ, image loading and route checks. The landing server returned the same SHA-256 as the built APK. APK archive integrity and v2 signature verified, package in.selvedge.tailor_book, version 1.2.0+3. SHA-256 1F36B6263EBB3E966DE0084BCE381CF9DA516C6F1AAB9D8D8D67916DECE55F04. The older root APK is preserved under mobile/build/baseline-1.0.0.apk. Move it somewhere safe before a Flutter clean if needed.
+
+## Release gates
+
+1. On a separate test phone with synthetic records verify an in-place upgrade and certificate continuity, legacy photo paths, cold start, backup to another device, recovery after interrupted writes, out-of-space behavior and an oversized export. Test a missing or corrupt photo. Verify permissions on USB removal, activity death during capture, denied and permanently denied microphone, contact cancellation, missing speech packs, calls interrupting recording and slow networks.
+2. Walk all screens with TalkBack, large text and landscape in each language. Check focus, announcements, clipped translations and camera prompts with a fluent tailor. Measure Flutter DevTools frame timelines and memory for cold start, search, scroll, repeated photos and backup on a low-end phone. Compare the same datasets and actions before and after changes.
+3. With explicit approval and a separate test account, check real short and near-limit audio, mixed languages, conflicting cleaned numbers, low confidence and handwriting over identical-colour printed diary text using fictional recreations. Compare fractions and shorthand line by line. Exercise all six services, revoked access, provider throttling, offline transitions and billing limits. No app integration has been verified live.
+4. Keep the demo bridge off public interfaces. Loopback and origin checks do not authenticate local apps. Use a separately reviewed HTTPS backend to remove USB dependence, authenticate the tailor and issue short-lived scoped sessions. Keep provider keys in a server secret manager with rotation, add per-user quotas, verify actual codecs and durations, restrict upstream routes, redact logs and define retention and deletion. Review consent before any customer material leaves the device. Protect exports with authenticated encryption and plan key recovery. Use an owner-controlled release keystore with an upgrade plan. No signing changes or deployment were made.
+
+## Cover refinement 1.2.1+4
+
+The older scanner treated all OCR as confirmed text. The new offline scanner samples up to 384 pixels on the long edge, weights the centre and checks separate contrasting shapes for a fivefold radial signal or round dots. It requires at least two star candidates or three dots. Lettering is a separate optional selection. Existing descriptions do not change automatically.
+
+19 Flutter tests, 8 Java synthetic image checks and Flutter analysis passed. The release APK signature matches the previous signer. SHA-256 F3D1E841A5C738123D0DAE44D2D818CFAFEFB11EA4737495694A22CA12A066CF. Validate on the actual cover, including indirect light, folds and a distracting background. These tests do not measure camera accuracy.
+
+## Usability pass 1.4.0+6
+
+Rendered the actual Flutter order page in Telugu at 390 × 844 with synthetic orders. The previous screen put four setup actions before the name, repeated mic affordances and hid the balance below the fold. The revised summary shows customer, garment, status, due date, measurements, storage location and balance with one main microphone. Details open by task. Screens and gesture instructions are in mobile/README.md.
+
+26 Flutter tests passed. Additional checks include automatic stop on simulated Android peak samples, short pauses, no speech, profile upgrades, both practice gestures, appending after a tap, review state, and payment navigation at 320 logical pixels and 140% text. Fixed a stacked footer consuming the body at large text. Analysis clean. Live acoustic timing, language availability, recognition accuracy and TalkBack remain device checks. Ask the tailor to find a bag, add two measurements, correct one and record a payment using synthetic data without coaching. Watch for accidental saves or confusion between the general mic and measurement mic.
+
+## Mobile UI 1.6.0+8
+
+Home now keeps voice and order creation within reach when scrolling. Search and the summary give way to matched orders during a conversation. The amount due aligns with the customer, with the cover photo retained if present. The order view groups the three tasks into one list. The measurement mic stays mounted during the gesture, and payment history follows a separate due, total and paid summary. Phone storage formats, review rules, speech transport and dependencies are unchanged in this UI pass.
+
+35 Flutter tests passed including three 320 × 700 home screens with 150% text and payment amount checks. Analysis clean. Test renders in mobile/docs/screens are synthetic. Follow up on the Motorola with TalkBack, a live keyboard, a long list of measurements, photos and the tailor's unaided completion of voice, payment and lookup tasks.

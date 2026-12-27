@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kuttu Pustakam — A voice-first order book for tailors</title>
+<meta name="description" content="Take tailoring orders by voice, match fabric bags to customers and track balances on Android.">
+<link rel="stylesheet" href="site.css"><script src="site.js" defer></script>
+</head><body>
+<svg aria-hidden="true" class="symbols"><defs>
+<symbol id="mark" viewBox="0 0 40 40"><g transform="rotate(-24 20 20)" stroke="currentColor" fill="none" stroke-linecap="round"><path d="M9 6h22M9 34h22" stroke-width="5"/><path d="M12 11l16 4m-16 2 16 4m-16 2 16 4m-16 2h5m5-18h6" stroke-width="3.4"/></g></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+</defs></svg>
+<header><a class="logo" href="#home"><svg aria-hidden="true"><use href="#mark"/></svg>Kuttu Pustakam</a>
+<nav aria-label="On this page"><a href="#tour">How it works</a><a href="#privacy">Privacy</a><a href="#help">FAQ</a></nav>
+<a class="pill small" href="#get">Get the app <span aria-hidden="true">↗</span></a></header>
+<main id="home">
+<section class="hero">
+<div class="copy">
+<p class="eyebrow"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> Voice-first tailoring ledger</p>
+<h1>Less writing.<br><em>More stitching.</em></h1>
+<p class="lead">Speak a measurement, find a fabric bag or check a balance. Kuttu Pustakam keeps your tailoring orders together on your phone.</p>
+<div class="actions"><a class="pill" href="../mobile/README.md" data-apk><svg aria-hidden="true"><use href="#download"/></svg>Get Android setup</a>
+<a href="#tour" class="tourlink">Explore the app <span aria-hidden="true">↓</span></a></div>
+<p class="fine">Android 7+ · Hackathon preview · Use fictional data</p>
+</div>
+<figure class="stage">
+<svg class="machine" aria-hidden="true" viewBox="0 0 600 540">
+<defs>
+<pattern id="checks" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+<rect width="36" height="36" fill="#ee6944"/><path d="M0 9h36M9 0v36" stroke="#ffddb0" stroke-width="14" opacity=".45"/>
+</pattern>
+<pattern id="ticks" width="32" height="36" patternUnits="userSpaceOnUse">
+<path d="M1 0v18M9 0v8M17 0v12M25 0v8" stroke="#3c301a" stroke-width="2"/>
+</pattern>
+<linearGradient id="enamel" x2=".25" y2="1"><stop stop-color="#267565"/><stop offset="1" stop-color="#093b35"/></linearGradient>
+<g id="spark"><path fill="#ffae31" d="M0-21Q2-2 14 0Q2 2 0 21Q-2 2-14 0Q-2-2 0-21"/></g>
+</defs>
+<circle cx="318" cy="275" r="230" fill="#f9e8bb"/>
+<circle cx="318" cy="275" r="215" fill="none" stroke="#ce9962" stroke-dasharray="6 6"/>
+<ellipse cx="311" cy="428" rx="240" ry="21" fill="#503322" opacity=".13"/>
+<path d="M36 323Q-4 124 111 106C211 89 150 22 124 56C82 119 232 74 332 88L375 102" fill="none" stroke="#de5226" stroke-width="3"/>
+<use href="#spark" x="206" y="117"/><use href="#spark" x="512" y="114"/>
+<g transform="translate(449 235)" stroke="#0f3732"><circle r="70" fill="#e6a447" stroke-width="11"/><circle r="50" fill="#f9e8bb" stroke-width="8"/>
+<path d="M-50 0H50M0-50V50M-35-35L35 35M35-35L-35 35" stroke-width="9"/><circle r="16" fill="#fecc74" stroke-width="5"/></g>
+<rect x="87" y="372" width="415" height="52" rx="14" fill="#092f2d"/>
+<rect x="87" y="368" width="415" height="33" rx="12" fill="#196659"/>
+<path d="M88 397h413" stroke="#ffc769" stroke-width="4"/>
+<path d="M156 365Q129 374 120 421T25 488L194 519Q253 495 258 424Q261 383 293 365Z" fill="url(#checks)"/>
+<path d="M182 376Q166 398 162 435T108 501M273 372Q247 395 245 439T189 509" stroke="#fff6d7" stroke-width="3" stroke-dasharray="6 5" fill="none"/>
+<path d="M158 277V358H184M184 275V364" stroke="#243b39" stroke-width="6" fill="none"/>
+<path d="M120 275V205Q120 155 165 155H410Q456 155 456 209V340L478 366H303L316 338V264Q316 230 277 230H240Q210 230 210 268V289H120Z" fill="#082f2d"/>
+<path d="M112 272V193Q112 144 157 144H402Q448 144 448 198V329L467 358H311L325 329V253Q325 219 285 219H232Q202 219 202 257V279H112Z" fill="url(#enamel)"/>
+<path d="M124 262V193Q124 156 157 156H399Q436 156 436 198V329L446 347H333L338 329V253Q338 207 285 207H232Q190 207 190 257V267H124" fill="none" stroke="#ffcc79" stroke-width="2.4"/>
+<rect x="136" y="168" width="42" height="86" rx="21" fill="#ffcc79"/>
+<path d="M157 184V239" stroke="#603e24" stroke-width="7" stroke-linecap="round"/>
+<circle cx="157" cy="211" r="11" fill="#e8853f"/>
+<circle cx="388" cy="223" r="33" fill="#072e29" stroke="#d6a75c" stroke-width="4"/>
+<circle cx="388" cy="223" r="21" fill="#ffe2a2"/><path d="M388 222l10-12" stroke="#51321e" stroke-width="5" stroke-linecap="round"/>
+<path d="M372 144V71" stroke="#123934" stroke-width="7"/>
+<rect x="347" y="85" width="50" height="50" fill="#e55d37"/>
+<path d="M347 100l50-9M347 109l50-9M347 118l50-9M347 127l50-9" stroke="#ffac69" stroke-width="4"/>
+<path d="M342 85H402M342 135H402" stroke="#864c2e" stroke-width="9" stroke-linecap="round"/>
+<g fill="#ffcb74" transform="translate(263 182)"><path d="M-55 0H-18M18 0H55" stroke="#ffcb74" stroke-width="2"/><path d="M0-14L11 0 0 14 -11 0Z"/></g>
+<g transform="translate(361 298)"><path d="M0 0h54" stroke="#072e29" stroke-width="9" stroke-linecap="round"/><circle cx="33" r="10" fill="#ffca73"/></g>
+<g transform="translate(379 422) rotate(-12)"><rect width="193" height="36" rx="5" fill="#ffc444"/><rect width="193" height="36" fill="url(#ticks)"/><ellipse cy="18" rx="44" ry="18" fill="#d78f28"/><ellipse rx="44" ry="18" fill="#ffdb77"/><ellipse rx="26" ry="10" fill="none" stroke="#ac652a" stroke-width="2"/><ellipse rx="11" ry="5" fill="#82482a"/></g>
+</svg>
+<figcaption><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4"/></svg>“Shoulder, 33 centimetres.”</figcaption></figure>
+</section>
+<section class="samples" aria-label="Example phrases"><div><p class="eyebrow">Try saying this in the app</p>
+<blockquote id="phrase" aria-live="polite">“Where is Anusha’s blouse?”</blockquote></div>
+<div class="options" role="group" aria-label="Example language"><button aria-pressed="true" lang="en">English</button><button aria-pressed="false" lang="te">తెలుగు</button><button aria-pressed="false" lang="hi">हिन्दी</button></div>
+</section>
+<section id="tour" class="tour">
+<div class="screen"><img id="preview" src="book.png" alt="Order book with fictional customer records" width="780" height="1688" loading="lazy">
+<button id="switch" aria-controls="preview">Show new order</button></div>
+<div><p class="eyebrow">At the sewing table</p><h2>One order,<br><em>from first fitting to pickup.</em></h2>
+<ol><li><h3>Take the name and measurements</h3><p>Pick one contact or enter a new number. Speak a note or photograph one handwritten order. Review the text, fractions and units before saving.</p></li>
+<li><h3>Remember the bag</h3><p>Photograph the cover. Check the colour and any stars or dots. Add lettering only if you see it, then say where you put it. Update the shelf when you move it.</p></li>
+<li><h3>Know what’s left to pay</h3><p>Record a price and each payment. Ask for a customer’s balance. Orders without a price stay separate.</p></li></ol>
+</div></section>
+<section class="privacy" id="privacy"><h2>Your book.<br><em>Your phone.</em></h2><div>
+<h3>Stored on the device</h3><p>Orders and photo copies live in the Android app. Keep a backup somewhere protected. Exported files are unencrypted.</p>
+<h3>Optional Sarvam processing</h3><p>Voice notes, diary photos and spoken replies can use Sarvam through a local laptop connection. This sends selected content off the phone with permission. Bag photos stay on the device.</p></div></section>
+<section id="help"><h2>Before you try it</h2>
+<details><summary>Can I use it without the laptop?</summary><p>Yes, for manual orders, photos, search and payments. Phone speech needs supported device language packs. Sarvam Dictate and handwriting extraction need the laptop bridge, internet and a server-side key. A standalone hosted service is future work.</p></details>
+<details><summary>What happens to printed diary text?</summary><p>The reader asks for handwritten measurements only. It can still miss handwriting or confuse it with print. Compare every suggestion with the photo. Unknown shortcuts stay unexpanded.</p></details>
+<details><summary>Is this ready for customer records?</summary><p>This is a locally built, debug-signed hackathon preview. Use fictional data. Real-device reliability, recognition accuracy and production security still need testing.</p></details>
+</section>
+<section id="get"><h2>Try your first order.</h2><a class="pill" href="../mobile/README.md" data-apk><svg aria-hidden="true"><use href="#download"/></svg>Get Android setup</a><a hidden class="guide" href="../mobile/README.md">Read the setup guide</a></section>
+</main><footer><span>Kuttu Pustakam</span><a href="#home">Back to top ↑</a></footer></body></html>

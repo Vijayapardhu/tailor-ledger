@@ -1,47 +1,119 @@
-# కుట్టు పుస్తకం · Telugu tailoring book
+# Kuttu Pustakam • కుట్టు పుస్తకం • 1.7.1+11
 
-Use [Kuttu-Pustakam.apk](../Kuttu-Pustakam.apk) on Android 7 or newer. This is a locally built hackathon release signed with the laptop’s existing Android debug keystore. No store publishing, customer messages or automatic installation. Use fictional names, dummy numbers and synthetic samples only. This app starts empty. It does not import or share the separate browser ledger.
+Local Android hackathon build. Use fictional records and images only. The release variant uses debug signing. Do not uninstall a previous copy to resolve a signing conflict. Uninstalling or clearing app data may erase the only copy of the ledger.
 
-## Guided order in version 1.1
+## Finding your way around
 
-Use synthetic samples only. For example, prepare a single note with **measurements Chest 34 in, sleeve 12 in** and a white paper bag with large **CMR** lettering. The app has no preloaded examples. A spoken instruction requires a supported Telugu voice or the Sarvam session described below. The app also shows each prompt on screen.
+[Home](docs/screens/studio-home.png) · [Order](docs/screens/details-after.png) · [Measurements](docs/screens/measurements.png) · [Payments](docs/screens/payments.png)
 
-1. Press **నొక్కి మాట్లాడండి** and say **కొత్త ఆర్డర్ తీసుకోవాలి**, or tap **కొత్త ఆర్డర్**. A bottom sheet asks **ఫోన్ నంబర్ ఎంచుకోండి**.
-2. Tap **కాంటాక్ట్** to choose one name and number. Alternatively press **చెప్పండి** and say **కొత్త కస్టమర్** or **new customer**. You can also tap **కొత్త కస్టమర్**. Enter a fictional number such as 0000000000. Tap **తర్వాత · పేరు చెప్పండి**. After prompting for the name the app starts the microphone. Say **అనూష**. Use the keyboard option if needed. Check the selected contact on the next screen. A new typed number is stored with the order. The optional prefilled Contacts screen requires a final Android save. Choose a device-only account or uncheck the option to prevent contact sync.
-3. At **కొలతల ఫోటో ఇవ్వండి**, choose **కెమెరా** or **గ్యాలరీ**. Compare the displayed measurements and units with the photo. Tap the picture to zoom. Check the full transcript if only a portion was extracted. Only measurements are proposed here. Text from the photo cannot change the chosen name, number or price. If anything is wrong, use **మళ్ళీ చెప్పండి** to dictate the complete corrected measurements or **సవరించండి** to edit. If the photo is unreadable, retry or dictate the measurements.
-4. Tap **OK**, or press **OK చెప్పండి** and say **ఓకే**. The assistant asks for the customer's cover and opens the camera automatically after the prompt. Centre the cover and keep its printed markings visible. Cancelling leaves the camera and gallery buttons available. Review the estimated shade and visible lettering, correct any mistakes and confirm again. If the cover isn't available you can defer it.
-5. Enter or speak a price such as **500**, or leave the price unknown. Optionally say the storage location and garment using the individual mic buttons. **అడ్వాన్స్, తేదీ, ఇతర వివరాలు** opens the editor to add a payment, date, bag tag and other details. **నేనే నమోదు చేస్తాను** switches to the editor at any time. No order is committed until **సరిచూశాను · సేవ్**. If prompted, check similar orders before saving.
-6. Ask **అనూష ఏ కవర్ తెచ్చింది?** or **Which cover did Anusha bring?** on the home mic. The assistant reads the saved description and last recorded location for a single candidate. Check the actual cover against the photo. For multiple orders choose the photo and tap the speaker. Open the order to change its location when moved. The app cannot detect physical moves.
-7. Ask **అనూష బాకీ ఎంత?**, **How much is Anusha’s outstanding money?** or **Anusha baki?**. A name selects a candidate phone account. If different accounts have the same name, select the number before hearing the balance. Approximate name matches can be wrong. Verify the shown name and number. Unknown prices are flagged separately. A ₹500 order with a ₹100 payment contributes ₹400 outstanding. **బాకీ ఎంత?** asks for the whole book. Tap a saved order, use **చెల్లింపు చేర్చండి** to record money received, then confirm and save. Delivery status and payment status are independent.
+Speak and New order stay at the bottom of Home. Tap a total to filter, then tap it again to return. The camera at the end of the empty search field opens a measurement photo. The speaker beside an order reads the bag information. Choose the customer, garment or a task row on the order screen to edit it. Use the arrow at the top to return from measurements. Each spoken measurement stays in the draft until reviewed and saved. The payment bar shows the proportion paid. The large number above it shows the outstanding balance.
 
-Voice input starts from an explicit mic action. In Sarvam mode press **అయింది** to finish a recording early. The standalone home **కొలతల ఫోటో** shortcut still opens the original direct photo editor. Use **కొత్త ఆర్డర్** for the guided conversation.
+For UI changes start in lib/widgets/theme.dart for typography and colour, studio_art.dart for the custom machine and seams, features/home/ledger_header.dart for totals and bottom actions, and features/orders/measurement_sheet.dart and payment_summary.dart for the two task views. Check test/studio_test.dart across the three locales. The screenshot harness uses fictional data.
 
-## Phone mode and optional Sarvam
+## Ask the ledger
 
-Phone mode is the default. Private JSON and photo copies are in Android’s no-backup directory. No database, login or sync. Uninstalling or clearing app data loses the book. There is no separate encryption, backup or recovery feature. The original gallery image can still be stored or synced by other apps. Camera and voice work depend on device support and permission.
+Use the existing Home mic once per turn or the chat bubble for text. The reply appears under the mic. Tap the speaker to repeat, expand earlier questions or use the close icon to clear. An ordinary new order request still opens guided intake. Order lookup is read-only. Changes require the editor and save review.
 
-On-device speech recognition needs Android 12+ and an available Telugu model. Spoken answers require an installed offline Telugu voice. Offline commands work best with the labels above and digits. The fallback scanner uses [bundled ML Kit Latin text recognition](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) for printed text. It cannot reliably read Telugu handwriting. Cover colour is a pixel estimate in the central area. Lighting and backgrounds can mislead it. No dominant colour means the colour is omitted. Cover pictures stay local. Search uses normalized substrings and approximate Telugu/English name sounds. False matches and misses are possible. It never combines records.
+[Telugu screenshot with synthetic records](docs/screens/conversation.png). Try a saved fictional name with “అనూష బాకీ ఎంత?” and then “ఆమె కవర్ ఎక్కడ?” or “మరి కొలతలు?”. Try “ఈరోజు ఏవి?”, “రేపటి ఆర్డర్లు”, “గడువు దాటినవి” or “మొత్తం లెక్క”. English and Hindi questions are also supported. The app handles one topic per turn. Names and tag matches need human verification. Shared or similar names may be ambiguous. Choose a candidate before relying on a reply. Unpriced orders cannot establish the full balance. Today, tomorrow and overdue queries use the local calendar and only unambiguous YYYY-MM-DD dates on open orders. Other date text is left untouched and counted as unclear.
 
-For optional AI with the laptop and one USB-debugging phone, use a trusted connection and an existing key in the server environment or the ignored **tailor-ledger/.env** file. Keep the key out of the APK. From **tailor-ledger** run the following in PowerShell, skipping the last command if the server is already running.
+The active selection expires after five minutes and resets on search, filtering, saved changes or ending the conversation. The last five exchanges plus the current one stay in memory until cleared. No recording or chat archive is added to the ledger by the question feature. Prior ledger history and images are not indexed as facts. This is a bounded order assistant, not a general chatbot. It can misinterpret names, translations and complex questions.
 
-```powershell
-& "$env:ANDROID_HOME\platform-tools\adb.exe" reverse tcp:4173 tcp:4173
-node server.mjs
-```
+For Sarvam mode restart the updated local server.mjs with conversation.mjs alongside it. GET /capabilities must include questions=true. The earlier running bridge will otherwise fall back to local matching. The 105B Conversations request includes the current text and previous topic only. It returns an intent and a verbatim subject. The phone looks up records, computes money and prepares replies locally. Opted-in Saaras, Mayura and Bulbul may receive audio, query text and spoken reply content respectively. Without the bridge, local rules still support common queries. Device voice depends on installed recognition and TTS.
 
-Tap **Sarvam OFF** and accept the session prompt. Tap **Sarvam ON** to turn it off. The server binds only to 127.0.0.1. It does not authenticate individual local clients. Stop it when done and remove USB forwarding with `adb reverse --remove tcp:4173`. Without a computer connection, use phone mode. The server checks for a key, not account validity. Live processing requires internet and may incur charges.
+Modify lib/models/conversation.dart for ledger facts, ../conversation.mjs for the provider contract, features/home/conversation_panel.dart for presentation and home_page.dart for session management. Telugu defaults to Hind Guntur. With Telugu selected, open Settings on Home and tap Telugu lettering to choose Hind Guntur, Mandali or Noto Sans Telugu. Profile stores the family locally. See lib/l10n/language.dart and lib/widgets/theme.dart for fallback order. Fonts and SIL licenses from [Google Fonts](https://github.com/google/fonts/tree/main/ofl) ship in assets/fonts. No runtime font download is required.
 
-- [Saaras](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) receives a microphone clip of up to 24 seconds. Tap **అయింది** when finished.
-- [Document AI](https://docs.sarvam.ai/doc-ai/extract/overview) receives the measurement image. The bridge accepts JPEG/PNG up to 6 MB. It rejects partial jobs.
-- [Sarvam 105B Conversations](https://docs.sarvam.ai/api-reference/chat/chat-completions-v1) receives a note and the current draft fields for reconciliation. Only literal fragments from the note can be offered as changes. This check cannot guarantee correct interpretation. Review dates, units and amounts. No fuzzy merge or automatic payment.
-- [Mayura](https://docs.sarvam.ai/api-reference/text/translate-text) translates Telugu search phrases into English to help match contact names. Both queries are shown.
-- [Bulbul](https://docs.sarvam.ai/api-reference/text-to-speech/convert) receives text for Telugu readback, including order or cover details when spoken. Readback is limited to 950 characters. The device voice is a fallback.
+## First order
 
-The laptop bridge does not store requests. Sarvam processing is remote, and provider retention is outside the app. Source text and changes remain in the order history. Corrections replace entire fields. Voice recordings are temporary. Unconfirmed drafts may be lost if Android kills the app. Unknown prices are excluded from money totals and counted separately. Amounts use integer paise. Customers sharing a number count as one account. Each order with no number counts separately. Dates are verbatim notes, with no automatic overdue inference.
+1. Enter the tailor's name and choose తెలుగు, English or हिन्दी. Telugu is the initial choice. Change either in settings later. Existing customer text stays as entered.
+2. Tap the microphone and say “కొత్త ఆర్డర్ తీసుకో” or use New order. Pick a phone contact or enter a number and say the name. Saving a new phone contact requires the Android contacts screen and your approval.
+3. Photograph one page closely and squarely, or select a photo. Read the proposed measurements against the original. Speak a correction or type it, then confirm. The next camera prompt is for the cover.
+4. Centre the cover in good light. Confirm its colour and visible lettering. Record the handwritten tag and physical shelf yourself. Update the location when moving it. There is no tracking sensor.
+5. Review the garment, name, number, measurements, units, due date, status and price before saving. Compare duplicate candidates. Enter each payment once and check the balance. Unknown prices cannot establish a zero balance.
+6. Try “అనూష బాకీ ఎంత?” or “అనూష కవర్ ఎక్కడ?” with a fictional matching order. Check the photo, number and tag before taking any bag. Search by text if speech fails. Spelling variants, shared phones and identical names require judgement.
 
-## Rebuild and check
+## Order details
 
-Built with Flutter 3.32.4, Dart 3.8.1, Android SDK 36, NDK 27.0.12077973, JDK 21 and Gradle 8.12. From this directory run `flutter pub get`, `dart analyze`, `flutter test` and `flutter build apk --release`. The output is **build/app/outputs/flutter-apk/app-release.apk**. From the parent directory run `node --test server.test.mjs`.
+[Previous view](docs/screens/details-before.png) · [Overview](docs/screens/details-after.png) · [Measurements](docs/screens/measurements.png) · [Practice](docs/screens/practice.png). These are Flutter test renders with fictional records. Run flutter test --no-pub test/render_details.dart on this Windows setup with FLUTTER_ROOT set to refresh the after views under build/.
 
-Flutter tests exercise calculations, contact grouping, local persistence, photo copying and failure recovery, and 375-pixel guided flows with simulated speech, contact selection, OCR and camera results, including cancellation and named balance questions. The Node tests use mocked HTTP responses. A separate live chat greeting succeeded. No handset or emulator installation, real microphone, camera, contact write, native OCR accuracy or end-to-end Sarvam phone flow has been verified.
+Tap the name to edit customer details, or garment and due date to update work status. Three large rows open measurements, bag and payments. Back returns to the summary without discarding the draft. Save appears for new or edited orders and still requires review. The top overflow menu holds typed order notes, previous changes and deletion.
 
+## Tap or hold to add measurements
+
+Practice appears after setup or once for an existing profile. The first lesson is a single tap and a pause. The second uses a hold and release. Each lesson displays what the device heard for the user to check. The example is a prompt and is never recorded as a real order. Practice uses the local recognizer only. Skip when unavailable, or replay through settings. The mic practice flag is stored with profile preferences. Ledger files are unchanged.
+
+A tap starts listening. Pause after one phrase. The device recognizer ends its own session. With Sarvam enabled the app checks Android recording peaks every 120 ms and ends after about 1.45 seconds of quiet following at least two above-threshold readings. An optional stop control is available in noise. No detected voice after about 7.5 seconds ends without upload. Fans, sewing machines, quiet speech and long pauses can affect these thresholds. Check transcripts before saving. The ordinary order-note flow still asks for a choice of original or cleaned text.
+
+
+On the measurement step or the editor's measurement row, hold the green mic until it changes to listening. Say one line such as “షోల్డర్ 33” and release. Wait for the line to appear. Repeat for each measurement. The app appends the raw transcript without converting units or numbers. Review all lines, edit if needed and press Continue to proceed to the cover. The editor keeps the draft until Save and final confirmation. Tapping and holding both append a line. Use the pencil to replace or correct an existing value. The bottom general order mic is separate.
+
+The hold flow uses local speech when available or Dictate when enabled. A first-use permission prompt can interrupt the hold. Grant permission and hold again. Use short phrases. Android recognition can stop on silence before release. Dictate has a 24-second safety timer. Transcription appears after processing, with cleaned evidence for comparison when available. Pending unsaved lines are not durable if the process closes.
+
+Modify features/orders/measurement_mic.dart for gesture handling, services/assistant.dart for capture and features/orders/draft.dart for append semantics. Keep the active microphone at a stable ListView index as progress indicators appear.
+
+## Local and optional processing
+
+Manual CRUD, search, payments, photos and backups require no server. The Android system camera and photo picker handle capture. If unavailable use the gallery or enter details directly. Grant microphone access only when needed. Device recognition requires Android 12+ with a compatible local recognizer and language pack. Device playback requires a compatible TTS voice. Keep using text when voice is unavailable. Some system controls follow the Android locale.
+
+Sarvam is opt-in. Use only a trusted laptop, isolated phone and synthetic input. In tailor-ledger run **node server.mjs** using existing Node 26. The server reads SARVAM_API_KEY from its environment or the ignored local .env. No key is needed for manual use. Restart an older bridge before using this version. With USB debugging already authorized run **adb reverse tcp:4173 tcp:4173**. Enable Sarvam on Home. Capability checks indicate configuration only. A key can be expired or lack product access. Disable Sarvam for local speech after a network error. For shutdown remove the test mapping with **adb reverse --remove tcp:4173** only if you created it and stop Node. No USB is required for local use.
+
+Optional port changes must agree across LEDGER_PORT, adb reverse and Flutter --dart-define=LEDGER_ORIGIN=http://127.0.0.1:4173. Only numeric IPv4 loopback HTTP and ports 1024–65535 are accepted by the client. Never include credentials in build flags. Keep the bridge private. Other local processes can access it.
+
+When enabled, audio, notebook photos, notes, previous fields for reconciliation, queries and spoken replies can leave the phone via the laptop. This may include names, numbers, locations and balances. Retention and billing at the provider have not been validated. Cover recognition runs locally, but spoken descriptions may use cloud playback.
+
+- [Dictate clip](https://docs.sarvam.ai/api-reference/dictate/clip) for spoken order notes and guided measurement corrections. Compare the transcript with the cleaned version, choose the original if numbers differ, or cancel. Accepted evidence is kept with the order. Missing cleanup falls back to raw. Missing raw text fails. The app caps recording at 24 seconds, the bridge rejects declared Dictate durations over 30 seconds, files over 6 MB and oversized notes. Use short clips under 1,000 characters. Playback reads up to 950 code points. Review the full visible text.
+- [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) handles commands. [105B Conversations](https://docs.sarvam.ai/api-reference/chat/chat-completions-v1) proposes literal fields. A matching substring may still be assigned to the wrong field. [Mayura](https://docs.sarvam.ai/api-reference/text/translate-text) assists search and [Bulbul v3](https://docs.sarvam.ai/api-reference/text-to-speech/convert) reads text. The selected intersection is te-IN, hi-IN and en-IN. See [Dictate language coverage](https://docs.sarvam.ai/api/api-guides-tutorials/dictate/how-to/audio-and-languages). Provider availability and language quality still require testing.
+- [Document AI Extract](https://docs.sarvam.ai/doc-ai/extract/overview) is asked for pen-written measurement lines only. The app also filters common RALCO branding, English calendar text and isolated day numbers. sho = shoulder and luu = loose. Unknown marks and fractions stay literal. No assumed units. This is prompt-based separation plus filtering. Overlapping handwriting may be lost and printed characters may slip through. Check the photo. Offline, keep the image and dictate or enter measurements. ML Kit reads Latin cover lettering only. Cover detection is offline. Frame the bag so it fills the centre and include several motifs. Repeated, contrasting five-pointed stars and dots are estimated from connected shapes. Small, faded, overlapping, folded or outline motifs can be missed. Similar shapes can be confused. A prominent Latin brand next to a recognized Shopping Mall descriptor can be spoken with the colour before human review. Other lettering is separate and requires explicit selection. ML Kit may miss a stylized logo. When the brand is missing or incorrect, dictate or edit it. Neither the full OCR output nor branch addresses are included in the automatic spoken shop summary. Edit or dictate a replacement before approving. Old descriptions are unchanged. Retake or edit old scans to remove incorrect lettering.
+
+## Recovery
+
+Export from profile settings before updates. Keep the completed file private on separate secure storage. The unencrypted JSON contains payments, history and embedded photos, excludes the local profile and is limited to 48 MiB including encoding. Large ledgers, missing photos and low memory can prevent export. Confirm a trial restore on a separate synthetic ledger before relying on it. Import validates structural data and media references, previews a count and replaces the ledger after approval. It does not merge. Only restore trusted exports. A valid file structure does not authenticate the contents.
+
+App storage uses book.json and private image files. Legacy lists are read in place. The next confirmed write uses schema 2 with a flushed temporary file and rename. previous.json retains one prior generation including referenced media. Loading failure offers recovery instead of silently starting empty. Recovery preserves damaged data for diagnosis. A previous generation can lose the latest edit. Unsaved drafts or camera results can be lost if Android kills the process. Retake and verify. Do not downgrade older readers onto a schema 2 ledger.
+
+## Change guide
+
+    lib/main.dart                       bootstrap, recovery and navigation root
+    lib/l10n/{language,messages}.dart    locale registry, copy and templates
+    lib/models/order.dart               fields, validation, payments and totals
+    lib/models/{search,questions}.dart  index, matching and account answers
+    lib/models/diary.dart               shorthand and print filters
+    lib/storage/{book,profile}.dart     versioning, media, backup and preferences
+    lib/services/bridge.dart            validated transport and Dictate contract
+    lib/services/{assistant,photos}.dart  device calls, voice and photo proposals
+    lib/features/setup/                 onboarding, mic practice, profile and backup UI
+    lib/features/home/                  search, dashboard and order cards
+    lib/features/orders/                overview, focused editor, mic, draft and intake
+    lib/widgets/                        theme, dialogs and repeated controls
+    android/app/src/main/java/in/selvedge/tailor_book/
+      MainActivity.java                 method routing, contacts and permissions
+      PhoneAudio.java / PhoneSpeech.java recording, playback and local recognition
+      BagScanner.java / CoverFeatures.java  optional OCR and local colour/shape estimates
+      Documents.java                     Android document picker
+    ../server.mjs / ../diary.mjs         server-only provider calls and diary schema
+    test/ / tool/profile.dart            regression suite and synthetic benchmark
+
+Change guided steps in intake.dart, draft state in draft.dart and the final review in order_page.dart. When adding fields update validation, backup round trips, prompts and literal checks together. Preserve stored status IDs. Add languages across the enum, messages, inline tr templates, question patterns, shorthand, server allowlist and speech tests. Check all product language lists before enabling a locale. The active language is app-wide for one tailor. Use Material icons with tooltips or adjacent text.
+
+## Reproduce with existing tools
+
+From mobile using Android Studio JBR 21 as JAVA_HOME and existing SDK caches, run
+
+    flutter analyze --no-pub
+    flutter test --no-pub -r expanded
+    dart tool/profile.dart
+    flutter build apk --release --no-pub
+    node --test ../server.test.mjs
+
+The APK appears in build/app/outputs/flutter-apk/app-release.apk. The landing page serves a separate checked copy at the project root. Refresh fictional captures with FLUTTER_ROOT set to the local SDK and flutter test --no-pub test/render_site.dart. See ../AUDIT.md for remaining validation and security work.
+
+Run the pure Java image checks from mobile using JBR 21 in PowerShell.
+
+    javac -d build/cover-check android/app/src/main/java/in/selvedge/tailor_book/CoverFeatures.java tool/CoverFeaturesTest.java
+    java -cp build/cover-check in.selvedge.tailor_book.CoverFeaturesTest
+
+## Setup and display
+First launch uses features/setup/setup_page.dart for language and name and mic_practice.dart for tap and hold. Change the shared layout in features/setup/lesson_page.dart. Run flutter test --no-pub test/render_details.dart with FLUTTER_ROOT set to verify all four screen positions, transcript review and keyboard clearance. Illustrations are drawn offline in widgets/lesson_art.dart. Existing profiles skip completed steps. Use Settings to repeat practice.
+
+features/setup/settings_page.dart saves each preference locally and exposes the existing backup controls. Export contains private information in plain text. Store it securely. Restore replaces the order book after confirmation. Profile preferences are separate from order backups.
+
+widgets/app_zoom.dart scales the navigator with adjusted keyboard and safe-area insets. App zoom defaults to 100%, ranges from 90% to 120%, and caps enlargement to keep at least 320 logical pixels when available. Android text preferences remain active. Verify keyboard, TalkBack, landscape, camera return and restore on hardware before distribution.

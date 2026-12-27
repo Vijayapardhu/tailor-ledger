@@ -1,20 +1,28 @@
 import 'dart:io';
+import 'package:tailor_book/services/photos.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:tailor_book/assistant.dart';
-import 'package:tailor_book/questions.dart';
-import 'package:tailor_book/order_page.dart';
+import 'package:tailor_book/services/assistant.dart';
+import 'package:tailor_book/models/questions.dart';
+import 'package:tailor_book/features/orders/order_page.dart';
 import 'package:tailor_book/main.dart';
-import 'package:tailor_book/ledger.dart' as l;
+import 'package:tailor_book/models/order.dart' as l;
+import 'package:tailor_book/models/search.dart' as l;
+import 'package:tailor_book/storage/book.dart' as l;
 
 class Scripted extends Assistant {
   final List<String> said = [];
   final List<String> heard = ['new customer', 'Anusha', 'not OK', 'ఓకే', '500'];
   final List<ImageSource> opened = [];
   final String path;
-  Scripted(this.path);
+  Scripted(this.path) {
+    cloud = true;
+  }
+  @override
+  Future<String> sendFile(File file, bool photo) async =>
+      jsonEncode({'text': 'Chest 34 in', 'uncertain': false});
   @override
   Future<void> stop() async {}
   @override
@@ -35,6 +43,98 @@ class Scripted extends Assistant {
 }
 
 void main() {
+  testWidgets('shop and colour only, never branch or slogan', (t) async {
+    final m = t.binding.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(
+      device,
+      (call) async => [
+        'white',
+        'LUCKY',
+        '',
+        'LUCKY®\ns h o p p i n g   m a l l\nwomen men kids\nTEST CITY',
+      ],
+    );
+    addTearDown(() => m.setMockMethodCallHandler(device, null));
+    final scan = await readPhoto(Assistant(), 'synthetic', true);
+    expect(scan.suggestion, 'Lucky Shopping Mall కవర్ · తెలుపు');
+    expect(scan.lettering, isEmpty);
+    expect(shopName('WTSC', 'WTSC'), isEmpty);
+    expect(shopName('OTHER', 'OTHER Shopping Mall'), 'Other Shopping Mall');
+  });
+  testWidgets('hold twice, release appends, no dialog or auto-advance', (
+    t,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync();
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final m = t.binding.defaultBinaryMessenger;
+    final ai = Scripted('synthetic')..cloud = false;
+    final values = ['షోల్డర్ 33', 'లూజు 32'];
+    var stops = 0;
+    m.setMockMethodCallHandler(device, (call) async {
+      if (call.method == 'permission') return true;
+      if (call.method == 'listen') return values.removeAt(0);
+      if (call.method == 'endListening') stops++;
+      return null;
+    });
+    addTearDown(() => m.setMockMethodCallHandler(device, null));
+    final book = l.Book(dir);
+    await t.pumpWidget(
+      MaterialApp(
+        home: OrderPage(
+          old: null,
+          book: book,
+          orders: [],
+          ai: ai,
+          initial: '',
+          start: '',
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    Future<void> tap(String label) async {
+      final f = find.text(label).last;
+      await t.ensureVisible(f);
+      await t.pumpAndSettle();
+      await t.tap(f);
+      await t.pumpAndSettle();
+    }
+
+    await tap('చెప్పండి');
+    await t.enterText(find.byType(TextField).last, '0000000000');
+    await tap('తర్వాత · పేరు చెప్పండి');
+    for (var i = 0; i < 2; i++) {
+      final mic = find.textContaining('నొక్కి పట్టుకోండి').last;
+      await t.ensureVisible(mic);
+      await t.pumpAndSettle();
+      final gesture = await t.startGesture(t.getCenter(mic));
+      await t.pump(const Duration(milliseconds: 600));
+      await t.pump();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(stops, i);
+      await gesture.up();
+      await t.pumpAndSettle();
+      expect(stops, i + 1);
+    }
+    expect(find.text('షోల్డర్ 33\nలూజు 32', findRichText: true), findsWidgets);
+    expect(find.text('కొనసాగించండి'), findsOneWidget);
+    expect(ai.opened, isEmpty);
+    expect(book.load(), isEmpty);
+  });
+  testWidgets('optional cover print stays separate even for a plausible logo', (
+    t,
+  ) async {
+    final messenger = t.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      device,
+      (call) async => ['white', 'CMR', ''],
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(device, null));
+    final scan = await readPhoto(Assistant(), 'synthetic', true);
+    expect(scan.suggestion, 'తెలుపు');
+    expect(scan.raw, isNot(contains('CMR')));
+    expect(scan.withLetters(scan.suggestion), 'తెలుపు · CMR');
+  });
+
   l.Order sample(String id, String name, String phone, String price) => l.Order(
     id,
     {'name': name, 'phone': phone, 'total': price, 'cover': 'తెలుపు CMR'},
@@ -90,14 +190,12 @@ void main() {
           ),
         );
       final ai = Scripted(file.path);
-      int scans = 0;
+
       t.binding.defaultBinaryMessenger.setMockMethodCallHandler(device, (
         call,
       ) async {
         if (call.method == 'scan') {
-          return scans++ == 0
-              ? ['', 'name Tara, measurements Chest 34 in, total 900']
-              : ['తెలుపు', 'CMR'];
+          return ['pink', 'WTSC', 'stars'];
         }
         return null;
       });
@@ -143,13 +241,16 @@ void main() {
       expect(ai.opened, [ImageSource.gallery, ImageSource.camera]);
       expect(find.text('కవర్ ఫోటో తీయండి'), findsOneWidget);
       await tap('కెమెరా');
-      expect(ai.said.last, contains('తెలుపు · CMR'));
+      expect(ai.said.last, contains('గులాబీ · నక్షత్రాల డిజైన్'));
+      expect(ai.said.last, isNot(contains('WTSC')));
+      expect(find.textContaining('WTSC'), findsOneWidget);
       await tap('OK');
       expect(find.text('ధర తర్వాత · సరిచూడండి'), findsOneWidget);
       await tap('ధర చెప్పండి');
       await tap('సరిచూడండి');
       expect(find.text('వివరాలు సరైనవేనా?'), findsOneWidget);
       expect(book.load(), isEmpty);
+      expect(find.textContaining('WTSC', findRichText: true), findsNothing);
       expect(find.textContaining('Anusha', findRichText: true), findsWidgets);
       expect(t.takeException(), isNull);
     },
@@ -166,7 +267,7 @@ void main() {
       call,
     ) async {
       if (call.method == 'listen') return questions.removeAt(0);
-      if (call.method == 'speak') said.add(call.arguments);
+      if (call.method == 'speak') said.add(call.arguments['text']);
       return true;
     });
     await t.pumpWidget(

@@ -1,6 +1,12 @@
-import 'ledger.dart';
+import 'package:tailor_book/l10n/messages.dart';
+import 'order.dart';
+import 'search.dart';
 
 bool isApproval(String words) => const {
+  'हाँ',
+  'ठीक है',
+  'ओके',
+  'सही',
   'ok',
   'okay',
   'ఓకే',
@@ -15,13 +21,13 @@ bool isApproval(String words) => const {
 }.map(norm).contains(norm(words));
 
 bool isNewCustomer(String words) => RegExp(
-  r'new customer|కొత్త కస్టమర్|కొత్త వాళ్ళు|కొత్త నంబర్|కొత్త కస్టమరు|న్యూ కస్టమర్|new number',
+  r'नया ग्राहक|नया नंबर|new customer|కొత్త కస్టమర్|కొత్త వాళ్ళు|కొత్త నంబర్|కొత్త కస్టమరు|న్యూ కస్టమర్|new number',
   caseSensitive: false,
 ).hasMatch(words);
 
 List<String> _tokens(String text) => digits(text.toLowerCase())
     .replaceAll(RegExp(r"['’]s\b"), '')
-    .split(RegExp(r'[^a-z0-9\u0c00-\u0c7f]+'))
+    .split(RegExp(r'[^a-z0-9\u0900-\u097f\u0c00-\u0c7f]+'))
     .where((s) => s.isNotEmpty)
     .toList();
 
@@ -102,27 +108,26 @@ List<Order> customerMatches(List<Order> orders, String words) {
 
 Answer accountAnswer(List<Order> account) {
   if (account.isEmpty) {
-    return const Answer(
-      'ఆ పేరుతో ఖాతా దొరకలేదు. పేరు లేదా ఫోన్ నంబర్ మళ్ళీ చెప్పండి.',
-      [],
-    );
+    return Answer(Msg.unknownAccount, []);
   }
   if (account.map((o) => o.customer).toSet().length > 1) {
-    return Answer(
-      'ఒకేలా వినిపించే పేర్లు ఉన్నాయి. ఫోన్ నంబర్ చూసి ఎంచుకోండి.',
-      account,
-      choose: true,
-    );
+    return Answer(Msg.chooseAccount, account, choose: true);
   }
-  final name = account.first['name'].isEmpty ? 'ఈ ఖాతా' : account.first['name'];
+  final name = account.first['name'].isEmpty
+      ? Msg.thisAccount
+      : account.first['name'];
   final s = Summary(account);
   final known = s.unknown == account.length
-      ? 'బాకీ లెక్కించడానికి ధర నమోదు కాలేదు.'
+      ? Msg.unpriced
       : s.unknown == 0 && s.outstanding == 0
-      ? 'బాకీ లేదు.'
-      : 'నమోదైన ధరల ప్రకారం బాకీ ${rupees(s.outstanding)} రూపాయలు.';
+      ? Msg.settled
+      : tr(
+          'నమోదైన ధరల ప్రకారం బాకీ ${rupees(s.outstanding)} రూపాయలు.',
+          'Known balance ${rupees(s.outstanding)} rupees.',
+          'दर्ज बकाया ${rupees(s.outstanding)} रुपये।',
+        );
   return Answer(
-    '$name. $known${s.unknown > 0 && s.unknown < account.length ? ' మరో ${s.unknown} ఆర్డర్ల ధర తెలియదు.' : ''}',
+    '$name. $known${s.unknown > 0 && s.unknown < account.length ? tr(' మరో ${s.unknown} ఆర్డర్ల ధర తెలియదు.', ' ${s.unknown} unpriced orders.', ' ${s.unknown} की कीमत नहीं है।') : ''}',
     account,
   );
 }
@@ -151,6 +156,18 @@ Answer balanceAnswer(List<Order> orders, String question) {
     'ఎంతవరకు',
     'ఎంతెంత',
     'కస్టమర్లు',
+    'कितना',
+    'है',
+    'मेरा',
+    'कुल',
+    'का',
+    'की',
+    'के',
+    'रुपये',
+    'पैसे',
+    'बताओ',
+    'बताएं',
+    'कितने',
     'how',
     'much',
     'is',
@@ -190,7 +207,14 @@ Answer balanceAnswer(List<Order> orders, String question) {
             _tokens(o['name']).any(specific.contains) ||
             phoneId(question) == o.customer,
       )) {
-    return Answer('పేరు సరిచూడండి. ${result.message}', matches);
+    return Answer(
+      tr(
+        'పేరు ${Msg.check}. ${result.message}',
+        'Check the name. ${result.message}',
+        'नाम जाँचें। ${result.message}',
+      ),
+      matches,
+    );
   }
   return result;
 }

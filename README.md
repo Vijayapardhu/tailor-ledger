@@ -1,6 +1,10 @@
-# Selvedge — synthetic tailoring demo
+# Kuttu Pustakam
 
-For the **Telugu Android app**, see [mobile setup and demo](mobile/README.md). The following instructions cover the original web app only.
+Start with the [Android guide and file tree](mobile/README.md) and [audit, test evidence and open risks](AUDIT.md). The Android ledger starts empty.
+
+Run **node landing/serve.mjs** from this folder and open [the local landing page](http://127.0.0.1:4180/). LANDING_PORT overrides 4180. No provider key is involved. The allowlisted static server links to the mobile guide. If a local Kuttu-Pustakam.apk is available, the page also offers the Android download. APKs are excluded from Git. For an existing Playwright environment run **python landing/check.py** with the local site running. Captures show fictional test orders. Change layout in landing/index.html and site.css, language examples in site.js, and refresh the two screenshots with mobile/test/render_site.dart. The spoken phrases on the website are examples only.
+
+## Original Selvedge browser demo
 
 Run `node server.mjs` in this folder with Node 26 (tested) and open http://127.0.0.1:4173 in the same machine's browser. No packages or build step. Use a narrow browser or device emulation for mobile. The server binds to loopback only. Stop with Ctrl+C.
 
