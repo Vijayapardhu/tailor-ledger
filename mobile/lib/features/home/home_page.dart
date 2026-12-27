@@ -64,6 +64,7 @@ class _HomeState extends State<Home> {
       [Msg.all, Msg.outstanding, Msg.pending, Msg.missing][f.index];
   @override
   void dispose() {
+    ai.bridge.disconnect();
     scroll.dispose();
     ai.stop();
     search.dispose();
@@ -128,26 +129,18 @@ class _HomeState extends State<Home> {
 
   Future<void> mode() async {
     if (ai.cloud) {
-      await ai.stop();
+      ai.bridge.disconnect();
       setState(() => ai.cloud = false);
+      await ai.stop();
       return;
     }
-    if (!await confirm(context, 'Sarvam', Msg.consent, action: Msg.allow)) {
-      return;
-    }
-    try {
-      final caps = jsonDecode(await ai.api('capabilities'));
-      if (caps['version'] != 2 ||
-          caps['configured'] != true ||
-          !caps['languages'].contains(language.code)) {
-        throw Exception();
-      }
-      if (mounted) setState(() => ai.cloud = true);
-    } catch (_) {
-      if (mounted) {
-        message(context, Msg.unavailable);
-      }
-    }
+    final key = await showDialog<String>(
+      context: context,
+      builder: (_) => const _SessionKey(),
+    );
+    if (!mounted || key == null) return;
+    ai.bridge.connect(key);
+    setState(() => ai.cloud = true);
   }
 
   void clearThread() {
@@ -519,4 +512,65 @@ class _HomeState extends State<Home> {
       ),
     );
   }
+}
+
+class _SessionKey extends StatefulWidget {
+  const _SessionKey();
+  @override
+  State<_SessionKey> createState() => _SessionKeyState();
+}
+
+class _SessionKeyState extends State<_SessionKey> {
+  final entry = TextEditingController();
+  bool invalid = false;
+  @override
+  void dispose() {
+    entry.clear();
+    entry.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    scrollable: true,
+    title: const Text('Sarvam AI'),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(Msg.consent),
+        const SizedBox(height: 16),
+        TextField(
+          controller: entry,
+          obscureText: true,
+          autocorrect: false,
+          enableSuggestions: false,
+          enableIMEPersonalizedLearning: false,
+          autofillHints: null,
+          decoration: InputDecoration(
+            labelText: 'Sarvam API key',
+            errorText: invalid
+                ? tr('కీ తనిఖీ చేయండి', 'Check key format', 'कुंजी जाँचें')
+                : null,
+          ),
+        ),
+      ],
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+      ),
+      FilledButton(
+        onPressed: () {
+          final key = entry.text.trim();
+          if (!Bridge.validKey(key)) {
+            setState(() => invalid = true);
+            return;
+          }
+          Navigator.pop(context, key);
+        },
+        child: Text(Msg.allow),
+      ),
+    ],
+  );
 }

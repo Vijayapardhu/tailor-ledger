@@ -51,14 +51,14 @@ void main() {
           'name': 'Anusha',
           'garment': 'Blouse',
           'location': 'Rack 2, top shelf',
-          'cover': 'White CMR bag',
+          'cover': 'Pink bag with a star',
           'tag': 'B-16',
-          'total': '650',
+          'total': '800',
           'status': 'stitching',
         },
         [],
         [],
-      )..pay(15000),
+      )..pay(30000),
       Order(
         'b',
         {
@@ -86,12 +86,30 @@ void main() {
         [],
       ),
     ];
+    // App bars and filled buttons have independent styles. Flutter tests
+    // otherwise resolve their text to the block-shaped test font.
+    final theme = bookTheme();
+    final buttons = theme.filledButtonTheme.style!;
     await t.pumpWidget(
       RepaintBoundary(
         key: key,
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: bookTheme().copyWith(
+          theme: theme.copyWith(
+            appBarTheme: theme.appBarTheme.copyWith(
+              titleTextStyle: theme.appBarTheme.titleTextStyle!.copyWith(
+                fontFamily: 'Roboto',
+              ),
+            ),
+            filledButtonTheme: FilledButtonThemeData(
+              style: buttons.copyWith(
+                textStyle: WidgetStatePropertyAll(
+                  buttons.textStyle!
+                      .resolve({})!
+                      .copyWith(fontFamily: 'Roboto'),
+                ),
+              ),
+            ),
             textTheme: bookTheme().textTheme.apply(fontFamily: 'Roboto'),
           ),
           home: Home(

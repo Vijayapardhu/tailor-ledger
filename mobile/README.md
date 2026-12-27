@@ -1,4 +1,4 @@
-# Kuttu Pustakam • కుట్టు పుస్తకం • 1.7.1+11
+# Kuttu Pustakam • కుట్టు పుస్తకం • 1.8.0+12
 
 Local Android hackathon build. Use fictional records and images only. The release variant uses debug signing. Do not uninstall a previous copy to resolve a signing conflict. Uninstalling or clearing app data may erase the only copy of the ledger.
 
@@ -18,7 +18,7 @@ Use the existing Home mic once per turn or the chat bubble for text. The reply a
 
 The active selection expires after five minutes and resets on search, filtering, saved changes or ending the conversation. The last five exchanges plus the current one stay in memory until cleared. No recording or chat archive is added to the ledger by the question feature. Prior ledger history and images are not indexed as facts. This is a bounded order assistant, not a general chatbot. It can misinterpret names, translations and complex questions.
 
-For Sarvam mode restart the updated local server.mjs with conversation.mjs alongside it. GET /capabilities must include questions=true. The earlier running bridge will otherwise fall back to local matching. The 105B Conversations request includes the current text and previous topic only. It returns an intent and a verbatim subject. The phone looks up records, computes money and prepares replies locally. Opted-in Saaras, Mayura and Bulbul may receive audio, query text and spoken reply content respectively. Without the bridge, local rules still support common queries. Device voice depends on installed recognition and TTS.
+Tap the cloud icon on Home to connect directly to Sarvam. The 105B Conversations request includes the current text and previous topic only. It returns an intent and a verbatim subject. The phone looks up records, computes money and prepares replies locally. Opted-in Saaras, Mayura and Bulbul may receive audio, query text and spoken reply content respectively. Without Sarvam, local rules still support common queries. Device voice depends on installed recognition and TTS.
 
 Modify lib/models/conversation.dart for ledger facts, ../conversation.mjs for the provider contract, features/home/conversation_panel.dart for presentation and home_page.dart for session management. Telugu defaults to Hind Guntur. With Telugu selected, open Settings on Home and tap Telugu lettering to choose Hind Guntur, Mandali or Noto Sans Telugu. Profile stores the family locally. See lib/l10n/language.dart and lib/widgets/theme.dart for fallback order. Fonts and SIL licenses from [Google Fonts](https://github.com/google/fonts/tree/main/ofl) ship in assets/fonts. No runtime font download is required.
 
@@ -54,13 +54,15 @@ Modify features/orders/measurement_mic.dart for gesture handling, services/assis
 
 Manual CRUD, search, payments, photos and backups require no server. The Android system camera and photo picker handle capture. If unavailable use the gallery or enter details directly. Grant microphone access only when needed. Device recognition requires Android 12+ with a compatible local recognizer and language pack. Device playback requires a compatible TTS voice. Keep using text when voice is unavailable. Some system controls follow the Android locale.
 
-Sarvam is opt-in. Use only a trusted laptop, isolated phone and synthetic input. In tailor-ledger run **node server.mjs** using existing Node 26. The server reads SARVAM_API_KEY from its environment or the ignored local .env. No key is needed for manual use. Restart an older bridge before using this version. With USB debugging already authorized run **adb reverse tcp:4173 tcp:4173**. Enable Sarvam on Home. Capability checks indicate configuration only. A key can be expired or lack product access. Disable Sarvam for local speech after a network error. For shutdown remove the test mapping with **adb reverse --remove tcp:4173** only if you created it and stop Node. No USB is required for local use.
+## Direct Sarvam test mode
 
-Optional port changes must agree across LEDGER_PORT, adb reverse and Flutter --dart-define=LEDGER_ORIGIN=http://127.0.0.1:4173. Only numeric IPv4 loopback HTTP and ports 1024–65535 are accepted by the client. Never include credentials in build flags. Keep the bridge private. Other local processes can access it.
+On the phone, tap the cloud icon on Home, enter a temporary Sarvam API key and choose Allow. The switch enables requests. The first actual request checks provider access. Tap the cloud again to disconnect before handing over the phone. Re-enter the key after closing the session or restarting. The app does not write it into the APK, profile or backups. Do not share keys in chat or build flags. Rotate previously shared keys.
 
-When enabled, audio, notebook photos, notes, previous fields for reconciliation, queries and spoken replies can leave the phone via the laptop. This may include names, numbers, locations and balances. Retention and billing at the provider have not been validated. Cover recognition runs locally, but spoken descriptions may use cloud playback.
+This private test build sends HTTPS requests directly to api.sarvam.ai. Internet is required. No laptop, USB, port forwarding or Node process is required for Android. A compromised phone or keyboard could expose the session secret. For distribution use an authenticated service with server-side secrets, rate limits and per-user authorization. The separate browser demo still uses server.mjs.
 
-- [Dictate clip](https://docs.sarvam.ai/api-reference/dictate/clip) for spoken order notes and guided measurement corrections. Compare the transcript with the cleaned version, choose the original if numbers differ, or cancel. Accepted evidence is kept with the order. Missing cleanup falls back to raw. Missing raw text fails. The app caps recording at 24 seconds, the bridge rejects declared Dictate durations over 30 seconds, files over 6 MB and oversized notes. Use short clips under 1,000 characters. Playback reads up to 950 code points. Review the full visible text.
+When enabled, audio, notebook photos, notes, previous fields for reconciliation, queries and spoken replies can leave the phone directly to Sarvam. This may include names, numbers, locations and balances. Retention and billing at the provider have not been validated. Cover recognition runs locally, but spoken descriptions may use cloud playback.
+
+- [Dictate clip](https://docs.sarvam.ai/api-reference/dictate/clip) for spoken order notes and guided measurement corrections. Compare the transcript with the cleaned version, choose the original if numbers differ, or cancel. Accepted evidence is kept with the order. Missing cleanup falls back to raw. Missing raw text fails. The app caps recording at 24 seconds, the mobile client rejects declared Dictate durations over 30 seconds, files over 6 MB and oversized notes. Use short clips under 1,000 characters. Playback reads up to 950 code points. Review the full visible text.
 - [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) handles commands. [105B Conversations](https://docs.sarvam.ai/api-reference/chat/chat-completions-v1) proposes literal fields. A matching substring may still be assigned to the wrong field. [Mayura](https://docs.sarvam.ai/api-reference/text/translate-text) assists search and [Bulbul v3](https://docs.sarvam.ai/api-reference/text-to-speech/convert) reads text. The selected intersection is te-IN, hi-IN and en-IN. See [Dictate language coverage](https://docs.sarvam.ai/api/api-guides-tutorials/dictate/how-to/audio-and-languages). Provider availability and language quality still require testing.
 - [Document AI Extract](https://docs.sarvam.ai/doc-ai/extract/overview) is asked for pen-written measurement lines only. The app also filters common RALCO branding, English calendar text and isolated day numbers. sho = shoulder and luu = loose. Unknown marks and fractions stay literal. No assumed units. This is prompt-based separation plus filtering. Overlapping handwriting may be lost and printed characters may slip through. Check the photo. Offline, keep the image and dictate or enter measurements. ML Kit reads Latin cover lettering only. Cover detection is offline. Frame the bag so it fills the centre and include several motifs. Repeated, contrasting five-pointed stars and dots are estimated from connected shapes. Small, faded, overlapping, folded or outline motifs can be missed. Similar shapes can be confused. A prominent Latin brand next to a recognized Shopping Mall descriptor can be spoken with the colour before human review. Other lettering is separate and requires explicit selection. ML Kit may miss a stylized logo. When the brand is missing or incorrect, dictate or edit it. Neither the full OCR output nor branch addresses are included in the automatic spoken shop summary. Edit or dictate a replacement before approving. Old descriptions are unchanged. Retake or edit old scans to remove incorrect lettering.
 
@@ -78,7 +80,9 @@ App storage uses book.json and private image files. Legacy lists are read in pla
     lib/models/{search,questions}.dart  index, matching and account answers
     lib/models/diary.dart               shorthand and print filters
     lib/storage/{book,profile}.dart     versioning, media, backup and preferences
-    lib/services/bridge.dart            validated transport and Dictate contract
+    lib/services/bridge.dart            session and Dictate contract
+    lib/services/sarvam_http.dart       direct HTTPS and multipart upload
+    lib/services/sarvam_models.dart     diary and 105B response validation
     lib/services/{assistant,photos}.dart  device calls, voice and photo proposals
     lib/features/setup/                 onboarding, mic practice, profile and backup UI
     lib/features/home/                  search, dashboard and order cards
@@ -89,7 +93,7 @@ App storage uses book.json and private image files. Legacy lists are read in pla
       PhoneAudio.java / PhoneSpeech.java recording, playback and local recognition
       BagScanner.java / CoverFeatures.java  optional OCR and local colour/shape estimates
       Documents.java                     Android document picker
-    ../server.mjs / ../diary.mjs         server-only provider calls and diary schema
+    ../server.mjs / ../diary.mjs         browser demo calls and diary schema
     test/ / tool/profile.dart            regression suite and synthetic benchmark
 
 Change guided steps in intake.dart, draft state in draft.dart and the final review in order_page.dart. When adding fields update validation, backup round trips, prompts and literal checks together. Preserve stored status IDs. Add languages across the enum, messages, inline tr templates, question patterns, shorthand, server allowlist and speech tests. Check all product language lists before enabling a locale. The active language is app-wide for one tailor. Use Material icons with tooltips or adjacent text.

@@ -22,26 +22,26 @@ with sync_playwright() as pw:
         assert "అనూష" in page.inner_text("#phrase")
         page.locator('button[lang=hi]').click()
         assert "अनुषा" in page.inner_text("#phrase")
-        page.locator("summary").first.click()
-        assert page.locator("details").first.get_attribute("open") is not None
+        for i, text in [(1,'Pink bag'),(2,'500 due'),(0,'33 cm')]:
+            page.locator('.steps button').nth(i).click()
+            assert text in page.inner_text('.ticket h3')
+            assert page.locator('.ticket g:visible').count() == 1
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        if width == 1440:
+            page.locator('#help').screenshot(path='mobile/build/order-example.png')
         assert not errors,errors
         assert page.request.head(base+"/.env").status==404
         assert page.request.head(base+"/mobile/README.md").ok
-        apk=page.request.head(base+"/Kuttu-Pustakam.apk")
-        if apk.ok:
-            assert int(apk.headers["content-length"])>1000000
-            assert page.locator('[data-apk][download]').count() == 2
-        else:
-            assert page.locator('[data-apk][download]').count() == 0
+        apk = "https://github.com/Vijayapardhu/tailor-ledger/releases/download/v1.8.0/Kuttu-Pustakam.apk"
+        assert page.locator('[data-apk]').evaluate_all("links => links.map(a => a.href)") == [apk, apk]
         if width in (390,1440):
             page.locator('button[lang=en]').click()
             page.evaluate("window.scrollTo(0,0)")
             page.screenshot(path=f"mobile/build/site-{width}.png")
-        if width == 390:
-            page.route('**/Kuttu-Pustakam.apk',lambda route: route.fulfill(status=404))
-            page.reload(wait_until='networkidle')
-            assert page.locator('[data-apk][download]').count() == 0
-            assert page.locator('[data-apk]').first.get_attribute('href') == '../mobile/README.md'
+        page.locator('.guide').click()
+        page.wait_for_url('**/setup.html')
+        assert page.locator('a[href$=".apk"]').get_attribute('href') == apk
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert not errors, errors
         page.close()
         print(width,"passed")

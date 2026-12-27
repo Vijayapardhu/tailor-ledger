@@ -33,17 +33,6 @@ void main() {
     expect(wantsDues('कितना बकाया'), isTrue);
     expect(wantsNew('కొత్త ఆర్డర్'), isTrue);
   });
-  test('bridge refuses LAN, credentials, paths and privileged ports', () {
-    expect(Bridge.validate('http://127.0.0.1:4173').port, 4173);
-    for (final bad in [
-      'http://10.0.0.1:4173',
-      'http://x@127.0.0.1:4173',
-      'http://127.0.0.1:4173/path',
-      'http://127.0.0.1:22',
-    ]) {
-      expect(() => Bridge.validate(bad), throwsFormatException);
-    }
-  });
   test('Dictate ignores degraded cleanup and rejects missing source', () {
     expect(
       Dictation.parse('{"transcript":"500","text":"50","degraded":true}').text,

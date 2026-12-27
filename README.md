@@ -1,8 +1,14 @@
 # Kuttu Pustakam
 
+[Visit the website](https://vijayaapardhu.dev/tailor-ledger/) · [Download the Android APK v1.8.0](https://github.com/Vijayapardhu/tailor-ledger/releases/download/v1.8.0/Kuttu-Pustakam.apk) · [Setup guide](https://vijayaapardhu.dev/tailor-ledger/setup.html)
+
+Kuttu Pustakam is a voice-first Android order book for tailors. Track measurements, fabric bags and payments in Telugu, Hindi or English.
+
+**Android 7+ · 89.9 MB · Debug-signed hackathon preview.** Use fictional data and back up existing orders before updating. The Android app connects directly to Sarvam over the internet with a temporary session key. Manual orders, search and payments work offline.
+
 Start with the [Android guide and file tree](mobile/README.md) and [audit, test evidence and open risks](AUDIT.md). The Android ledger starts empty.
 
-Run **node landing/serve.mjs** from this folder and open [the local landing page](http://127.0.0.1:4180/). LANDING_PORT overrides 4180. No provider key is involved. The allowlisted static server links to the mobile guide. If a local Kuttu-Pustakam.apk is available, the page also offers the Android download. APKs are excluded from Git. For an existing Playwright environment run **python landing/check.py** with the local site running. Captures show fictional test orders. Change layout in landing/index.html and site.css, language examples in site.js, and refresh the two screenshots with mobile/test/render_site.dart. The spoken phrases on the website are examples only.
+Run **node landing/serve.mjs** from this folder and open [the local landing page](http://127.0.0.1:4180/). LANDING_PORT overrides 4180. No provider key is involved. The landing page links to the setup guide and the APK on GitHub Releases. APK binaries are excluded from Git. For an existing Playwright environment run **python landing/check.py** with the local site running. Captures show fictional test orders. Change layout in landing/index.html and site.css, language examples in site.js, and refresh the two screenshots with mobile/test/render_site.dart. The spoken phrases on the website are examples only.
 
 ## Original Selvedge browser demo
 

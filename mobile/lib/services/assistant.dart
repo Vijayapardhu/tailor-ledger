@@ -84,7 +84,7 @@ class Assistant {
         }
         return;
       } catch (_) {
-        /* Device voice remains available when the bridge disconnects. */
+        /* Device voice remains available when Sarvam is unreachable. */
       }
     }
     if (current == generation &&

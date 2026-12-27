@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:isolate';
+import 'sarvam_http.dart';
+import 'sarvam_models.dart';
 import '../l10n/language.dart';
 
 class BridgeError implements Exception {
@@ -34,100 +35,138 @@ class Dictation {
 }
 
 class Bridge {
-  static const configured = String.fromEnvironment(
-    'LEDGER_ORIGIN',
-    defaultValue: 'http://127.0.0.1:4173',
-  );
   static const seconds = 24, maxFile = 6000000, maxText = 1000;
-  static Uri validate(String input) {
-    final uri = Uri.parse(input);
-    if (uri.scheme != 'http' ||
-        uri.host != '127.0.0.1' ||
-        uri.port < 1024 ||
-        uri.port > 65535 ||
-        uri.origin != input) {
-      throw const FormatException('Use a loopback origin and port');
+  String? _key;
+  final Send? _test;
+  final Duration interval;
+  final _active = <SarvamHttp>{};
+  Bridge() : _test = null, interval = const Duration(seconds: 3);
+  Bridge.forTest(Send send) : _test = send, interval = Duration.zero;
+  static bool validKey(String key) =>
+      RegExp(r'^[!-~]{8,512}$').hasMatch(key.trim());
+  void connect(String key) {
+    if (!validKey(key)) throw const FormatException();
+    disconnect();
+    _key = key.trim();
+  }
+
+  void disconnect() {
+    _key = null;
+    for (final client in _active) {
+      client.close();
     }
-    return uri;
+    _active.clear();
   }
 
   Future<String> call(String action, [Map<String, dynamic>? data]) async {
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+    if (_key == null && _test == null) throw BridgeError('Sarvam · API key');
+    final client = _test == null ? SarvamHttp(_key!) : null;
+    if (client != null) _active.add(client);
     try {
-      final origin = validate(configured);
-      if (data?['note'] is String && data!['note'].length > maxText) {
-        throw BridgeError(
-          tr(
-            '1000 అక్షరాల వరకు',
-            'Use at most 1,000 characters',
-            'अधिकतम 1000 अक्षर',
-          ),
-        );
-      }
-      final req = await client.openUrl(
-        data == null ? 'GET' : 'POST',
-        origin.replace(path: '/$action'),
+      return await _request(
+        _test ?? client!.send,
+        action,
+        data ?? {},
+      ).timeout(Duration(seconds: action == 'photo' ? 145 : 50));
+    } on HttpException catch (e) {
+      final code = RegExp(r'^HTTP (\d{3})$').firstMatch(e.message)?.group(1);
+      throw BridgeError(
+        'Sarvam ${code ?? ''} · ${code == '401' || code == '403' ? 'API key' : tr('మళ్లీ ప్రయత్నించండి', 'Try again', 'फिर प्रयास करें')}',
       );
-      req.followRedirects = false;
-      req.headers.set('origin', origin.origin);
-      if (data != null) {
-        req.headers.set('content-type', 'application/json');
-        req.add(utf8.encode(jsonEncode({'language': language.code, ...data})));
-      }
-      final response = await req.close().timeout(
-        Duration(seconds: action == 'photo' ? 145 : 50),
-      );
-      final text = await utf8.decoder
-          .bind(response)
-          .join()
-          .timeout(const Duration(seconds: 12));
-      if (response.statusCode != 200) {
-        final reason = switch (response.statusCode) {
-          413 => '6 MB',
-          422 => tr('మాటలు లేవు', 'No speech', 'आवाज़ नहीं मिली'),
-          429 => tr('తర్వాత మళ్ళీ', 'Try later', 'बाद में प्रयास करें'),
-          _ => tr('అందుబాటులో లేదు', 'Unavailable', 'उपलब्ध नहीं'),
-        };
-        throw BridgeError('Sarvam ${response.statusCode} · $reason');
-      }
-      return text;
-    } on BridgeError {
-      rethrow;
     } catch (_) {
       throw BridgeError(
         tr(
-          'Sarvam కనెక్షన్ లేదు',
-          'Cannot reach Sarvam bridge',
-          'Sarvam से संपर्क नहीं हुआ',
+          'Sarvam నుంచి ఫలితం రాలేదు. ఇంటర్నెట్, కీ తనిఖీ చేయండి.',
+          'No Sarvam result. Check internet, key and input.',
+          'Sarvam से जवाब नहीं मिला। इंटरनेट और कुंजी जाँचें।',
         ),
       );
     } finally {
-      client.close(force: true);
+      client?.close();
+      _active.remove(client);
     }
   }
 
-  Future<String> upload(File file, String action, {int? durationMs}) async {
-    final length = await file.length();
-    if (length < 1 || length > maxFile) {
-      throw BridgeError(
-        tr(
-          'ఖాళీ లేదా 6 MB మించింది',
-          'Empty file or over 6 MB',
-          'खाली या 6 MB से बड़ी फ़ाइल',
-        ),
+  Future<String> _request(
+    Send send,
+    String action,
+    Map<String, dynamic> data,
+  ) async {
+    final lang = data['language'] as String? ?? language.code;
+    if (!Language.values.any((v) => v.code == lang)) {
+      throw const FormatException();
+    }
+    String valid(dynamic v) {
+      if (v is! String || v.trim().isEmpty) throw const FormatException();
+      return v;
+    }
+
+    if (action == 'photo') return diary(send, data, interval);
+    if (action == 'dictate') {
+      final r = await send('v2/dictate', {...data, 'language_code': lang});
+      final raw = valid(r['transcript']);
+      final text = r['text'];
+      final degraded =
+          r['degraded'] == true || text is! String || text.trim().isEmpty;
+      return jsonEncode({
+        'transcript': raw,
+        'text': degraded ? raw : text,
+        'degraded': degraded,
+      });
+    }
+    if (action == 'voice') {
+      return valid(
+        (await send('speech-to-text', {
+          ...data,
+          'model': 'saaras:v4',
+          'mode': 'transcribe',
+          'language_code': lang,
+        }))['transcript'],
       );
     }
-    final body = await Isolate.run(() {
-      final bytes = file.readAsBytesSync();
-      return {
-        'file': base64Encode(bytes),
-        'mime': action == 'photo'
-            ? (bytes.first == 137 ? 'image/png' : 'image/jpeg')
-            : 'audio/mp4',
-        if (action == 'photo') 'diary': true,
-        if (durationMs != null) 'durationMs': durationMs,
-      };
+    final note = valid(data['note']);
+    if (note.length > maxText) throw const FormatException();
+    if (action == 'draft' || action == 'question') {
+      return classifyOrDraft(send, action, note, lang, data);
+    }
+    if (action == 'translate') {
+      return valid(
+        (await send('translate', {
+          'model': 'mayura:v1',
+          'source_language_code': 'auto',
+          'target_language_code': lang,
+          'input': note,
+        }))['translated_text'],
+      );
+    }
+    if (action == 'speak') {
+      return valid(
+        (await send('text-to-speech', {
+          'model': 'bulbul:v3',
+          'target_language_code': lang,
+          'text': note,
+        }))['audios'][0],
+      );
+    }
+    throw const FormatException();
+  }
+
+  Future<String> upload(File file, String action, {int? durationMs}) async {
+    if (action == 'dictate' &&
+        (durationMs == null || durationMs < 1 || durationMs > 30000)) {
+      throw BridgeError('Dictate · 30 s');
+    }
+    final length = await file.length();
+    if (length < 1 || length > maxFile) throw BridgeError('Sarvam · 6 MB');
+    final bytes = await file.readAsBytes();
+    if (bytes.isEmpty || bytes.length > maxFile) {
+      throw BridgeError('Sarvam · 6 MB');
+    }
+    return call(action, {
+      'file': bytes,
+      'mime': action == 'photo'
+          ? (bytes.first == 137 ? 'image/png' : 'image/jpeg')
+          : 'audio/mp4',
     });
-    return call(action, body);
   }
 }

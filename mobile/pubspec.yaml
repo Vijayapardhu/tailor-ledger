@@ -1,7 +1,7 @@
 name: tailor_book
 description: Telugu tailor's private order book
 publish_to: none
-version: 1.7.1+11
+version: 1.8.0+12
 environment:
   sdk: ^3.8.0
 dependencies:

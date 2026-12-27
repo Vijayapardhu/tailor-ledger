@@ -10,17 +10,17 @@
 <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
 </defs></svg>
 <header><a class="logo" href="#home"><svg aria-hidden="true"><use href="#mark"/></svg>Kuttu Pustakam</a>
-<nav aria-label="On this page"><a href="#tour">How it works</a><a href="#privacy">Privacy</a><a href="#help">FAQ</a></nav>
+<nav aria-label="On this page"><a href="#tour">How it works</a><a href="#privacy">Privacy</a><a href="#help">Try an order</a></nav>
 <a class="pill small" href="#get">Get the app <span aria-hidden="true">↗</span></a></header>
 <main id="home">
 <section class="hero">
 <div class="copy">
-<p class="eyebrow"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> Voice-first tailoring ledger</p>
+<p class="eyebrow"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> Voice-first tailoring with Sarvam AI</p>
 <h1>Less writing.<br><em>More stitching.</em></h1>
 <p class="lead">Speak a measurement, find a fabric bag or check a balance. Kuttu Pustakam keeps your tailoring orders together on your phone.</p>
-<div class="actions"><a class="pill" href="../mobile/README.md" data-apk><svg aria-hidden="true"><use href="#download"/></svg>Get Android setup</a>
+<div class="actions"><a class="pill" href="https://github.com/Vijayapardhu/tailor-ledger/releases/download/v1.8.0/Kuttu-Pustakam.apk" data-apk><svg aria-hidden="true"><use href="#download"/></svg>Download for Android</a>
 <a href="#tour" class="tourlink">Explore the app <span aria-hidden="true">↓</span></a></div>
-<p class="fine">Android 7+ · Hackathon preview · Use fictional data</p>
+<p class="fine">Android 7+ · v1.8.0 · 89.9 MB · Debug-signed preview</p>
 </div>
 <figure class="stage">
 <svg class="machine" aria-hidden="true" viewBox="0 0 600 540">
@@ -73,17 +73,32 @@
 <div class="screen"><img id="preview" src="book.png" alt="Order book with fictional customer records" width="780" height="1688" loading="lazy">
 <button id="switch" aria-controls="preview">Show new order</button></div>
 <div><p class="eyebrow">At the sewing table</p><h2>One order,<br><em>from first fitting to pickup.</em></h2>
-<ol><li><h3>Take the name and measurements</h3><p>Pick one contact or enter a new number. Speak a note or photograph one handwritten order. Review the text, fractions and units before saving.</p></li>
+<ol><li><h3>Take the name and measurements</h3><p>Pick one contact or enter a new number. Speak a note or photograph one handwritten order. Check every fraction and unit against the photo. Printed diary dates can slip into the reading.</p></li>
 <li><h3>Remember the bag</h3><p>Photograph the cover. Check the colour and any stars or dots. Add lettering only if you see it, then say where you put it. Update the shelf when you move it.</p></li>
 <li><h3>Know what’s left to pay</h3><p>Record a price and each payment. Ask for a customer’s balance. Orders without a price stay separate.</p></li></ol>
 </div></section>
 <section class="privacy" id="privacy"><h2>Your book.<br><em>Your phone.</em></h2><div>
 <h3>Stored on the device</h3><p>Orders and photo copies live in the Android app. Keep a backup somewhere protected. Exported files are unencrypted.</p>
-<h3>Optional Sarvam processing</h3><p>Voice notes, diary photos and spoken replies can use Sarvam through a local laptop connection. This sends selected content off the phone with permission. Bag photos stay on the device.</p></div></section>
-<section id="help"><h2>Before you try it</h2>
-<details><summary>Can I use it without the laptop?</summary><p>Yes, for manual orders, photos, search and payments. Phone speech needs supported device language packs. Sarvam Dictate and handwriting extraction need the laptop bridge, internet and a server-side key. A standalone hosted service is future work.</p></details>
-<details><summary>What happens to printed diary text?</summary><p>The reader asks for handwritten measurements only. It can still miss handwriting or confuse it with print. Compare every suggestion with the photo. Unknown shortcuts stay unexpanded.</p></details>
-<details><summary>Is this ready for customer records?</summary><p>This is a locally built, debug-signed hackathon preview. Use fictional data. Real-device reliability, recognition accuracy and production security still need testing.</p></details>
-</section>
-<section id="get"><h2>Try your first order.</h2><a class="pill" href="../mobile/README.md" data-apk><svg aria-hidden="true"><use href="#download"/></svg>Get Android setup</a><a hidden class="guide" href="../mobile/README.md">Read the setup guide</a></section>
+<h3>Voice and handwriting powered by Sarvam AI</h3>
+<p>Say a measurement or photograph a diary page. Sarvam AI turns your words and handwritten notes into text you can check before saving.</p>
+<p>This Android preview connects directly to Sarvam over the internet. Tap the cloud icon and enter a temporary API key for the session. With your permission, it sends selected audio, text and diary photos to Sarvam. Bag photos stay on your phone.</p></div></section>
+<section id="help" aria-labelledby="demo-title">
+<div><p class="eyebrow">Interactive example</p>
+<h2 id="demo-title">Follow <em>Anusha’s blouse.</em></h2>
+<p>Try a fictional order here. Nothing is saved.</p>
+<div class="steps" role="group" aria-label="Order stage">
+<button aria-pressed="true">1. Take measurements</button>
+<button aria-pressed="false">2. Store the fabric</button>
+<button aria-pressed="false">3. Check the balance</button>
+</div></div>
+<article class="ticket" aria-live="polite">
+<div class="stamp">Anusha · Blouse <b>B–16</b></div>
+<svg aria-hidden="true" viewBox="0 0 160 110" fill="#ffd698" stroke="#103b34" stroke-width="3" stroke-linejoin="round">
+<g id="blouse"><path d="M57 13Q80 55 103 13L127 23 149 57 120 73 110 57V97H50V57L40 73 11 57 33 23Z"/><path d="M49 17Q80 73 111 17M51 86H110M18 49L45 64M142 49L115 64" fill="none" stroke="#ae4929" stroke-width="5"/></g>
+<g id="bag"><path d="M57 43V26a23 23 0 0146 0V43" fill="none"/><path d="M39 31H121L130 101H30Z" fill="#ffac9b"/><path d="M80 43L86 59 104 60 90 72 94 89 80 79 66 89 70 72 56 60 74 59Z"/></g>
+<g id="bill"><path d="M43 5H117V103L105 96 92 103 80 96 68 103 55 96 43 103Z"/><path d="M56 25H104M56 39H104M56 53H82"/><circle cx="111" cy="76" r="25" fill="#e5efdf"/><path d="M98 76l9 9 17-20" fill="none" stroke-width="5"/></g>
+</svg>
+<h3>Shoulder · 33 cm</h3><p>Check the number and unit before saving.</p>
+</article></section>
+<section id="get"><h2>Try it on Android.</h2><p>Version 1.8.0 · 89.9 MB · Debug-signed hackathon preview. Use fictional records only.</p><a class="pill" href="https://github.com/Vijayapardhu/tailor-ledger/releases/download/v1.8.0/Kuttu-Pustakam.apk" data-apk><svg aria-hidden="true"><use href="#download"/></svg>Download for Android</a><a class="guide" href="setup.html">Read the setup guide</a></section>
 </main><footer><span>Kuttu Pustakam</span><a href="#home">Back to top ↑</a></footer></body></html>

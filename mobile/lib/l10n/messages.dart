@@ -86,15 +86,15 @@ abstract final class Msg {
   static String get missing => tr('ధర లేదు', 'No price', 'कीमत नहीं');
   static String get account => tr('ఖాతా', 'Account', 'खाता');
   static String get consent => tr(
-    'డెమో డేటా మాత్రమే. మైక్ రికార్డింగ్, కొలతల ఫోటో, ప్రశ్నలు, నోట్స్, సవరణలు, చదివే ఆర్డర్ వివరాలు ల్యాప్‌టాప్ ద్వారా Sarvam కు వెళ్తాయి. కవర్ ఫోటో ఫోన్‌లోనే ఉంటుంది. ఈ సెషన్‌కు అనుమతించాలా?',
-    'For this session Sarvam receives clips, measurement photos, questions, notes, draft fields and text for speech through your laptop. Bag images stay local. Use fictional data. Allow processing?',
-    'इस सत्र में ऑडियो, नाप की फोटो, सवाल, नोट, ऑर्डर और पढ़ा जाने वाला पाठ लैपटॉप से Sarvam को भेजा जाएगा। थैली की फोटो फ़ोन में रहेगी। केवल काल्पनिक डेटा लें। अनुमति दें?',
+    'డెమో డేటా మాత్రమే. మైక్ రికార్డింగ్, కొలతల ఫోటో, ప్రశ్నలు, నోట్స్, సవరణలు, చదివే ఆర్డర్ వివరాలు ఫోన్ నుండి నేరుగా Sarvam కు వెళ్తాయి. కవర్ ఫోటో ఫోన్‌లోనే ఉంటుంది. కీ ఈ సెషన్‌లో మాత్రమే ఉంటుంది. అనుమతించాలా?',
+    'For this session Sarvam receives clips, measurement photos, questions, notes, draft fields and text for speech directly from this phone. The key stays in memory until switched off or the session ends. Bag images stay local. Use fictional data. Allow processing?',
+    'इस सत्र में ऑडियो, नाप की फोटो, सवाल, नोट, ऑर्डर और पढ़ा जाने वाला पाठ सीधे फ़ोन से Sarvam को भेजा जाएगा। थैली की फोटो फ़ोन में रहेगी। केवल काल्पनिक डेटा लें। कुंजी केवल इस सत्र के लिए है। अनुमति दें?',
   );
   static String get allow => tr('అనుమతించు', 'Allow', 'अनुमति दें');
   static String get unavailable => tr(
-    'Sarvam అందుబాటులో లేదు · Check USB and server key',
-    'Sarvam unavailable. Check USB and server access.',
-    'Sarvam उपलब्ध नहीं। USB और सर्वर जाँचें।',
+    'Sarvam అందుబాటులో లేదు · ఇంటర్నెట్, కీ తనిఖీ చేయండి',
+    'Sarvam unavailable. Check internet and API key.',
+    'Sarvam उपलब्ध नहीं। इंटरनेट और कुंजी जाँचें।',
   );
   static String get device => tr('ఫోన్', 'Phone', 'फ़ोन');
   static String get noTranslation => tr(

@@ -45,19 +45,31 @@ blockquote:lang(te),blockquote:lang(hi){letter-spacing:normal;font-size:clamp(24
 .tour,.privacy,#help,#get{padding:90px 0}
 .tour{grid-template-columns:.92fr 1fr;gap:8%}
 .screen{display:grid;justify-items:center;padding:40px 0 26px;gap:26px;background:repeating-linear-gradient(0deg,transparent 0 35px,#72502b1f 35px 36px),#f8e5b8;border-radius:26px}
-.screen img{border:6px solid var(--ink);border-radius:34px;box-shadow:0 14px 35px #593b1d30;width:min(70%,256px);height:auto}
+.screen img{border:6px solid var(--ink);border-radius:34px;box-shadow:0 14px 35px #593b1d30;width:min(85%,306px);height:auto}
 .screen button{background:var(--paper);border-color:var(--ink);font-weight:600}
 .screen button:hover{background:var(--ink);color:white}
 ol{padding:0;list-style:none;counter-reset:step;margin:36px 0 0}
 li{position:relative;padding-left:52px;margin-top:22px}
 li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:1px;width:34px;line-height:34px;text-align:center;border-radius:50%;background:#f9dfbd;font-family:Georgia}
 h3{font-size:21px;letter-spacing:-.02em;margin:0}
-li p,.privacy p,details p{margin:6px 0 20px;color:var(--muted);max-width:640px}
+li p,.privacy p,#help p{margin:6px 0 20px;color:var(--muted);max-width:640px}
 .privacy{background:#e5efdf;border-radius:26px;padding:60px 6%}
-#help{max-width:860px;margin:auto}
-#help h2{margin-bottom:38px}
-details{border-bottom:1px solid var(--line);padding:19px 0}
-summary{font-size:20px;cursor:pointer;font-weight:600}
+#help{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;max-width:1050px;margin:auto}
+#help h2{margin-bottom:18px}
+.steps{display:grid;gap:6px;margin-top:24px}
+.steps button{text-align:left;border:1px solid var(--line);border-radius:14px;font-weight:600}
+.steps button:hover,.steps button[aria-pressed=true]{background:var(--ink);color:white}
+.ticket{background:#fff1d1;border-radius:18px;padding:32px;text-align:center;outline:2px dashed #cb9157;outline-offset:-10px;transform:rotate(2deg)}
+.stamp{display:flex;align-items:center;justify-content:space-between;border-bottom:1px dashed #bb8b58;padding-bottom:16px}
+.stamp b{color:var(--rust)}
+.ticket svg{display:block;width:144px;height:110px;margin:26px auto}
+.ticket h3{font:normal clamp(28px,3vw,40px) Georgia,serif;letter-spacing:-.04em}
+.ticket p{min-height:3.1em}
+.ticket g{display:none}
+.ticket g:first-child{display:block}
+#help:has(.steps button:nth-child(2)[aria-pressed=true]) #bag,#help:has(.steps button:nth-child(3)[aria-pressed=true]) #bill{display:block}
+#help:has(.steps button:not(:first-child)[aria-pressed=true]) #blouse{display:none}
+@media(max-width:800px){#help{grid-template-columns:1fr;gap:22px;max-width:490px}.ticket{transform:none;padding:24px}.ticket svg{height:80px;margin:14px auto}}
 #get{text-align:center;border-block:1px solid var(--line)}
 #get .pill{margin:30px auto 18px}
 .guide{text-decoration:underline}
@@ -82,6 +94,6 @@ header{padding:16px 0}.small{font-size:13px;padding:10px 13px}
 figcaption{font-size:12px;padding:6px 12px 6px 6px;top:3%}
 figcaption svg{width:29px;height:29px;padding:6px}
 .samples{padding:28px 12px}.options button{padding:8px 13px;font-size:15px}
-h2{font-size:39px}h3,summary{font-size:18px}
+h2{font-size:39px}h3{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){.wave i{animation:none}.pill{transition:none}}

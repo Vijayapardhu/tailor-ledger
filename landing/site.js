@@ -16,13 +16,15 @@ toggle.addEventListener('click', () => {
   toggle.textContent = intake ? 'Show order book' : 'Show new order'
 })
 
-// A fresh Git checkout has the build guide but no local APK.
-fetch('../Kuttu-Pustakam.apk', {method:'HEAD'}).then(response => {
-  if (!response.ok || !response.headers.get('content-type')?.includes('android.package-archive')) return
-  for (const link of document.querySelectorAll('[data-apk]')) {
-    link.href = '../Kuttu-Pustakam.apk'
-    link.download = 'Kuttu-Pustakam.apk'
-    link.lastChild.textContent = 'Download for Android'
-  }
-  document.querySelector('.guide').hidden = false
-}).catch(() => {})
+const stages = [
+  ['Shoulder · 33 cm', 'Check the number and unit before saving.'],
+  ['Rack 2 · Pink bag', 'Look for the star and tag B–16. Confirm the bag before pickup.'],
+  ['₹500 due', 'The blouse costs ₹800. Anusha paid ₹300 in advance.']
+]
+const steps = document.querySelectorAll('.steps button')
+steps.forEach((step, index) => step.addEventListener('click', () => {
+  steps.forEach(button => button.setAttribute('aria-pressed', String(button === step)))
+  const [title, note] = stages[index]
+  document.querySelector('.ticket h3').textContent = title
+  document.querySelector('.ticket p').textContent = note
+}))

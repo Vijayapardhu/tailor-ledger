@@ -1,7 +1,7 @@
 import http from 'node:http'
 import {createReadStream,statSync} from 'node:fs'
 const routes=new Map([
- ['/','index.html'],['/site.css','site.css'],['/site.js','site.js'],['/book.png','book.png'],['/intake.png','intake.png'],['/Kuttu-Pustakam.apk','../Kuttu-Pustakam.apk'],['/mobile/README.md','../mobile/README.md']
+ ['/','index.html'],['/setup.html','setup.html'],['/site.css','site.css'],['/site.js','site.js'],['/book.png','book.png'],['/intake.png','intake.png'],['/Kuttu-Pustakam.apk','../Kuttu-Pustakam.apk'],['/mobile/README.md','../mobile/README.md']
 ])
 const types={html:'text/html',css:'text/css',js:'text/javascript',png:'image/png',apk:'application/vnd.android.package-archive',md:'text/plain'}
 const port=Number(process.env.LANDING_PORT||4180)
